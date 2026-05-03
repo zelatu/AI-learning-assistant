@@ -405,17 +405,23 @@ Execute:
 ### 10.3 AI 能力
 
 - `eino`
-- 大模型 API
-- Embedding 模型
-- 向量数据库
+- 阿里云百炼大模型 API
+- `qwen3.6-plus` 作为主推理模型
+- `text-embedding-v4` 作为 embedding 模型
+- Embedding 调用方式使用 DashScope Native API
+- 向量数据库使用 `Qdrant`
 
 ### 10.4 存储
 
-- MySQL 或 PostgreSQL
-- Redis
-- 向量库可优先选轻量方案
+- `MySQL 8`
+- `Redis 7`
+- `Qdrant`
 
-如果时间有限，向量能力也可以先做成本地轻量实现，先把链路打通。
+### 10.5 部署方式
+
+- 本地开发、联调和演示阶段使用 `Docker Compose`
+- 前端、网关、AI 服务、知识库服务、MySQL、Redis、Qdrant 统一通过 Compose 编排
+- 当前阶段不引入 Kubernetes，优先保证开发效率和演示稳定性
 
 ## 11. 最小可行版本 MVP
 
@@ -560,3 +566,23 @@ AI学习助教/
 `RAG > ReAct > gRPC 打通 > Plan-and-Execute 全量完善`
 
 因为只要 RAG、一个 Agent 模式和一条 gRPC 链路成型，这个项目就已经有很强的展示价值。
+
+## 17. 当前定稿技术选型
+
+为保证项目尽快进入实现阶段，当前技术选型正式定为：
+
+- 前端：`React + TypeScript + Vite`
+- 网关与后端服务：`Go + Gin + gRPC`
+- 主数据库：`MySQL 8`
+- 缓存：`Redis 7`
+- 向量数据库：`Qdrant`
+- 部署方式：`Docker Compose`
+- 推理模型：阿里云百炼 `qwen3.6-plus`
+- Embedding 模型：阿里云百炼 `text-embedding-v4`
+- Embedding 调用方式：`DashScope Native API`
+
+其中：
+
+- 聊天、分析、规划能力由 `qwen3.6-plus` 承担
+- 文档向量化和查询向量化由 `text-embedding-v4` 承担
+- Embedding 不走 OpenAI compatible，统一由 `knowledge-service` 通过 DashScope 原生接口调用
