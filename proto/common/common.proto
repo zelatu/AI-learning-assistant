@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package aila.common.v1;
+
+option go_package = "github.com/gujiahao/ai-learning-assistant/proto/gen/common/v1;commonv1";
+
+import "google/protobuf/timestamp.proto";
+
+message Empty {}
+
+message PageRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+}
+
+message PageResponse {
+  int32 page = 1;
+  int32 page_size = 2;
+  int64 total = 3;
+}
+
+message Citation {
+  string document_title = 1;
+  string snippet = 2;
+  string origin_path = 3;
+}
+
+message ToolStep {
+  string tool = 1;
+  string observation = 2;
+}
+
+message PlanItem {
+  int32 day = 1;
+  string title = 2;
+  repeated string tasks = 3;
+}
+
+enum Status {
+  STATUS_UNSPECIFIED = 0;
+  STATUS_PENDING = 1;
+  STATUS_IN_PROGRESS = 2;
+  STATUS_COMPLETED = 3;
+}
+
+message Metadata {
+  string id = 1;
+  google.protobuf.Timestamp created_at = 2;
+  google.protobuf.Timestamp updated_at = 3;
+}

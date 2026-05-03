@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package aila.knowledge.v1;
+
+option go_package = "github.com/gujiahao/ai-learning-assistant/proto/gen/knowledge/v1;knowledgev1";
+
+import "common/common.proto";
+
+service KnowledgeService {
+  rpc ImportDocument(ImportDocumentRequest) returns (ImportDocumentResponse);
+  rpc ListDocuments(ListDocumentsRequest) returns (ListDocumentsResponse);
+  rpc SearchKnowledge(SearchKnowledgeRequest) returns (SearchKnowledgeResponse);
+  rpc GetDocumentChunks(GetDocumentChunksRequest) returns (GetDocumentChunksResponse);
+}
+
+message ImportDocumentRequest {
+  string title = 1;
+  string source_type = 2;
+  string content = 3;
+  repeated string tags = 4;
+  string origin_path = 5;
+}
+
+message ImportDocumentResponse {
+  string document_id = 1;
+}
+
+message ListDocumentsRequest {
+  aila.common.v1.PageRequest page = 1;
+}
+
+message ListDocumentsResponse {
+  repeated Document items = 1;
+  aila.common.v1.PageResponse page = 2;
+}
+
+message SearchKnowledgeRequest {
+  string query = 1;
+  int32 top_k = 2;
+  repeated string tags = 3;
+}
+
+message SearchKnowledgeResponse {
+  repeated KnowledgeChunk chunks = 1;
+}
+
+message GetDocumentChunksRequest {
+  string document_id = 1;
+}
+
+message GetDocumentChunksResponse {
+  repeated KnowledgeChunk chunks = 1;
+}
+
+message Document {
+  string document_id = 1;
+  string title = 2;
+  string source_type = 3;
+  repeated string tags = 4;
+}
+
+message KnowledgeChunk {
+  string chunk_id = 1;
+  string document_id = 2;
+  string document_title = 3;
+  string content = 4;
+  double score = 5;
+  string origin_path = 6;
+}

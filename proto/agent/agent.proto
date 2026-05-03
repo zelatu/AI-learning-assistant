@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package aila.agent.v1;
+
+option go_package = "github.com/gujiahao/ai-learning-assistant/proto/gen/agent/v1;agentv1";
+
+import "common/common.proto";
+
+service AgentService {
+  rpc Chat(ChatRequest) returns (ChatResponse);
+  rpc GeneratePlan(GeneratePlanRequest) returns (GeneratePlanResponse);
+  rpc AnalyzeLearning(AnalyzeLearningRequest) returns (AnalyzeLearningResponse);
+}
+
+message ChatRequest {
+  string user_id = 1;
+  string conversation_id = 2;
+  string mode = 3;
+  string message = 4;
+}
+
+message ChatResponse {
+  string conversation_id = 1;
+  string mode = 2;
+  string answer = 3;
+  repeated aila.common.v1.Citation citations = 4;
+}
+
+message GeneratePlanRequest {
+  string user_id = 1;
+  string goal = 2;
+  int32 duration_days = 3;
+}
+
+message GeneratePlanResponse {
+  string summary = 1;
+  repeated aila.common.v1.PlanItem items = 2;
+}
+
+message AnalyzeLearningRequest {
+  string user_id = 1;
+  string question = 2;
+}
+
+message AnalyzeLearningResponse {
+  string mode = 1;
+  string answer = 2;
+  repeated aila.common.v1.ToolStep steps = 3;
+}

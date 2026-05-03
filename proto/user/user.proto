@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package aila.user.v1;
+
+option go_package = "github.com/gujiahao/ai-learning-assistant/proto/gen/user/v1;userv1";
+
+import "common/common.proto";
+import "google/protobuf/timestamp.proto";
+
+service UserService {
+  rpc GetUserProfile(GetUserProfileRequest) returns (GetUserProfileResponse);
+  rpc UpdateUserProfile(UpdateUserProfileRequest) returns (UpdateUserProfileResponse);
+  rpc SaveChatHistory(SaveChatHistoryRequest) returns (aila.common.v1.Empty);
+  rpc ListWeakTopics(ListWeakTopicsRequest) returns (ListWeakTopicsResponse);
+  rpc GetHomeworkProgress(GetHomeworkProgressRequest) returns (GetHomeworkProgressResponse);
+}
+
+message GetUserProfileRequest {
+  string user_id = 1;
+}
+
+message GetUserProfileResponse {
+  string user_id = 1;
+  string current_stage = 2;
+  repeated string strengths = 3;
+  repeated string weak_topics = 4;
+  string target = 5;
+}
+
+message UpdateUserProfileRequest {
+  string user_id = 1;
+  repeated string strengths = 2;
+  repeated string weak_topics = 3;
+  string target = 4;
+  string current_stage = 5;
+}
+
+message UpdateUserProfileResponse {
+  GetUserProfileResponse profile = 1;
+}
+
+message SaveChatHistoryRequest {
+  string user_id = 1;
+  string conversation_id = 2;
+  string mode = 3;
+  string question = 4;
+  string answer = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+message ListWeakTopicsRequest {
+  string user_id = 1;
+}
+
+message ListWeakTopicsResponse {
+  repeated string weak_topics = 1;
+}
+
+message GetHomeworkProgressRequest {
+  string user_id = 1;
+}
+
+message GetHomeworkProgressResponse {
+  string user_id = 1;
+  int32 completed_count = 2;
+  int32 total_count = 3;
+  string summary = 4;
+}
