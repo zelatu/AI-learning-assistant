@@ -597,7 +597,8 @@ AI学习助教/
 注意：
 
 - 目前已经完成并可直接测试的是 `Feature 1 - User and Auth MVP`
-- `knowledge-service`、`agent-service` 还只有骨架，暂时不要期待 RAG/Agent 功能已跑通
+- `knowledge-service` 已经完成可运行 MVP，但当前 `gateway` 侧仍是 stub knowledge client，占位联调为主
+- `agent-service` 还只有骨架，暂时不要期待 Agent 工作流已跑通
 
 ### 18.1 环境要求
 
@@ -818,4 +819,38 @@ localhost:9091
 
 - 浏览器到 Gateway 的跨域代理还没补
 - Gateway 还没有真正通过 gRPC 调 `user-service`
-- `knowledge-service` 和 `agent-service` 还没进入可测试业务阶段
+- Gateway 还没有真正通过 gRPC 调 `knowledge-service`
+- `agent-service` 还没进入可测试业务阶段
+
+### 18.7 Gateway 知识库接口占位现状
+
+当前 `gateway` 已补齐最小知识库 HTTP 门面接口：
+
+- `POST /api/knowledge/import`
+- `GET /api/knowledge/documents`
+- `POST /api/knowledge/search`
+- `GET /api/knowledge/documents/:documentID/chunks`
+
+说明：
+
+- 这些接口目前沿用现有 JWT 鉴权行为，必须携带 `Authorization: Bearer <token>`
+- 当前 `gateway` 已优先通过 `KNOWLEDGE_SERVICE_GRPC_ADDR` 直连 `knowledge-service`
+- 如果知识服务不可用，`gateway` 会回退到内置 fallback stub，方便本地 UI/接口调试
+- 当前 HTTP 路由和鉴权流程已稳定，后续只需要继续增强知识服务内部存储与检索能力
+
+### 18.8 knowledge-service 当前可测试范围
+
+当前 `knowledge-service` 已具备单独运行和验证的 MVP 能力：
+
+- `ImportDocument`
+- `ListDocuments`
+- `SearchKnowledge`
+- `GetDocumentChunks`
+
+当前实现状态：
+
+- 支持 Markdown / TXT 导入
+- 支持按标题层级切片和 overlap
+- 支持 stub embedding，以及 DashScope Native embedding 接入点
+- 支持 `Qdrant` 可选持久化路径，未开启时回退到内存实现
+- 如果本地没有运行 `Qdrant`，仍可用内存模式完成导入、检索和联调验证

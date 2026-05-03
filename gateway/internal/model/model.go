@@ -43,3 +43,57 @@ type UserRecord struct {
 	PasswordHash string
 	Profile      ProfileResponse
 }
+
+type ImportKnowledgeRequest struct {
+	Title      string   `json:"title"`
+	SourceType string   `json:"source_type"`
+	Content    string   `json:"content"`
+	Tags       []string `json:"tags"`
+	OriginPath string   `json:"origin_path"`
+}
+
+type KnowledgeDocument struct {
+	DocumentID string   `json:"document_id"`
+	Title      string   `json:"title"`
+	SourceType string   `json:"source_type"`
+	Tags       []string `json:"tags"`
+}
+
+type KnowledgeChunk struct {
+	ChunkID       string  `json:"chunk_id"`
+	DocumentID    string  `json:"document_id"`
+	DocumentTitle string  `json:"document_title"`
+	Content       string  `json:"content"`
+	Score         float64 `json:"score"`
+	OriginPath    string  `json:"origin_path"`
+}
+
+type ListKnowledgeDocumentsRequest struct {
+	Page     int `form:"page"`
+	PageSize int `form:"page_size"`
+}
+
+type PageResponse struct {
+	Page     int `json:"page"`
+	PageSize int `json:"page_size"`
+	Total    int `json:"total"`
+}
+
+type ListKnowledgeDocumentsResponse struct {
+	Items []KnowledgeDocument `json:"items"`
+	Page  PageResponse        `json:"page"`
+}
+
+type SearchKnowledgeRequest struct {
+	Query string   `json:"query"`
+	TopK  int      `json:"top_k"`
+	Tags  []string `json:"tags"`
+}
+
+type SearchKnowledgeResponse struct {
+	Chunks []KnowledgeChunk `json:"chunks"`
+}
+
+type GetDocumentChunksResponse struct {
+	Chunks []KnowledgeChunk `json:"chunks"`
+}

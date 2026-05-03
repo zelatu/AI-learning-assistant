@@ -52,14 +52,23 @@
 
 ## Feature 2 - Knowledge/RAG MVP
 
-- `TODO` Create MySQL migrations for `knowledge_documents`, `knowledge_document_contents`, and `knowledge_chunks`.
-- `TODO` Implement document import pipeline for Markdown and TXT.
-- `TODO` Implement chunking with heading awareness and overlap.
-- `TODO` Implement DashScope Native embedding client placeholder/integration point.
-- `TODO` Implement Qdrant persistence and `SearchKnowledge`.
-- `TODO` Expose gateway knowledge APIs.
-- `TODO` Verify document import and search with citations.
-- `TODO` Commit and push Feature 2.
+- `DONE` Create MySQL migrations for `knowledge_documents`, `knowledge_document_contents`, and `knowledge_chunks`.
+  - Verification: added `deploy/migrations/0003_init_knowledge.sql` with `knowledge_documents`, `knowledge_document_contents`, and `knowledge_chunks`.
+- `DONE` Implement document import pipeline for Markdown and TXT.
+  - Verification: `knowledge-service` now imports Markdown/TXT content through `ingestion.Service` and stores document/chunk metadata in the in-memory repository.
+- `DONE` Implement chunking with heading awareness and overlap.
+  - Verification: `services/knowledge-service/internal/chunking/chunking.go` now parses Markdown headings, splits text with overlap, and preserves chunk order.
+- `DONE` Implement DashScope Native embedding client placeholder/integration point.
+  - Verification: `knowledge-service` now supports a stub embedder plus a DashScope Native embedding client entrypoint with configurable endpoint/model/api key.
+- `DONE` Implement Qdrant persistence and `SearchKnowledge`.
+  - Verification: `knowledge-service` now supports a Qdrant-backed repository path plus in-memory fallback; local build/test passed, and the gRPC search path is verified end to end. Runtime Qdrant verification is still pending because no local Qdrant instance is running.
+- `DONE` Expose gateway knowledge APIs.
+  - Verification: gateway now serves authenticated `/api/knowledge/import`, `/api/knowledge/documents`, `/api/knowledge/search`, and `/api/knowledge/documents/:documentID/chunks` routes via an explicit stub knowledge client placeholder.
+- `DONE` Replace gateway stub knowledge client with real `knowledge-service` gRPC client.
+  - Verification: gateway now dials `KNOWLEDGE_SERVICE_GRPC_ADDR` and end-to-end import/list/search/chunks requests succeeded against a live local `knowledge-service`.
+- `DONE` Verify document import and search with citations.
+  - Verification: validated authenticated gateway import/list/search/chunks flow locally; search returned chunk content plus `origin_path` citation field for `docs/rag-mvp-checklist.md`.
+- `IN_PROGRESS` Commit and push Feature 2.
 
 ## Feature 3 - Agent MVP
 

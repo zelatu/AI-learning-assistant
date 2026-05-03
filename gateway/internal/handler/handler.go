@@ -13,11 +13,15 @@ import (
 )
 
 type Handler struct {
-	auth *service.AuthService
+	auth      *service.AuthService
+	knowledge *service.KnowledgeService
 }
 
-func New(auth *service.AuthService) *Handler {
-	return &Handler{auth: auth}
+func New(auth *service.AuthService, knowledge *service.KnowledgeService) *Handler {
+	return &Handler{
+		auth:      auth,
+		knowledge: knowledge,
+	}
 }
 
 func (h *Handler) RegisterRoutes(router *gin.Engine) {
@@ -30,6 +34,12 @@ func (h *Handler) RegisterRoutes(router *gin.Engine) {
 
 		api.GET("/profile", middleware.RequireAuth(h.auth), h.getProfile)
 		api.PUT("/profile", middleware.RequireAuth(h.auth), h.updateProfile)
+
+		knowledgeGroup := api.Group("/knowledge", middleware.RequireAuth(h.auth))
+		knowledgeGroup.POST("/import", h.importKnowledge)
+		knowledgeGroup.GET("/documents", h.listKnowledgeDocuments)
+		knowledgeGroup.POST("/search", h.searchKnowledge)
+		knowledgeGroup.GET("/documents/:documentID/chunks", h.getKnowledgeDocumentChunks)
 	}
 }
 
@@ -120,4 +130,80 @@ func (h *Handler) updateProfile(ctx *gin.Context) {
 	}
 
 	response.OK(ctx, profile)
+}
+
+func (h *Handler) importKnowledge(ctx *gin.Context) {
+	var req model.ImportKnowledgeRequest
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		response.Error(ctx, http.StatusBadRequest, 4001, "invalid request body")
+		return
+	}
+
+	if req.Title == "" || req.SourceType == "" {
+		response.Error(ctx, http.StatusBadRequest, 4001, "title and source_type are required")
+		return
+	}
+
+	documentID, err := h.knowledge.ImportDocument(ctx.Request.Context(), req)
+	if err != nil {
+		response.Error(ctx, http.StatusBadGateway, 5002, "knowledge import failed")
+		return
+	}
+
+	response.OK(ctx, gin.H{
+		"document_id": documentID,
+	})
+}
+
+func (h *Handler) listKnowledgeDocuments(ctx *gin.Context) {
+	var req model.ListKnowledgeDocumentsRequest
+	if err := ctx.ShouldBindQuery(&req); err != nil {
+		response.Error(ctx, http.StatusBadRequest, 4001, "invalid query params")
+		return
+	}
+
+	documents, err := h.knowledge.ListDocuments(ctx.Request.Context(), req)
+	if err != nil {
+		response.Error(ctx, http.StatusBadGateway, 5002, "knowledge list failed")
+		return
+	}
+
+	response.OK(ctx, documents)
+}
+
+func (h *Handler) searchKnowledge(ctx *gin.Context) {
+	var req model.SearchKnowledgeRequest
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		response.Error(ctx, http.StatusBadRequest, 4001, "invalid request body")
+		return
+	}
+
+	if req.Query == "" {
+		response.Error(ctx, http.StatusBadRequest, 4001, "query is required")
+		return
+	}
+
+	searchResult, err := h.knowledge.SearchKnowledge(ctx.Request.Context(), req)
+	if err != nil {
+		response.Error(ctx, http.StatusBadGateway, 5002, "knowledge search failed")
+		return
+	}
+
+	response.OK(ctx, searchResult)
+}
+
+func (h *Handler) getKnowledgeDocumentChunks(ctx *gin.Context) {
+	documentID := ctx.Param("documentID")
+	if documentID == "" {
+		response.Error(ctx, http.StatusBadRequest, 4001, "documentID is required")
+		return
+	}
+
+	chunks, err := h.knowledge.GetDocumentChunks(ctx.Request.Context(), documentID)
+	if err != nil {
+		response.Error(ctx, http.StatusNotFound, 4042, "knowledge document not found")
+		return
+	}
+
+	response.OK(ctx, chunks)
 }

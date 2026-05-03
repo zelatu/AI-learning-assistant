@@ -10,6 +10,7 @@ type Config struct {
 	HTTPPort       string
 	JWTSecret      string
 	JWTExpireHours int
+	KnowledgeGRPC  string
 }
 
 func Default() Config {
@@ -18,6 +19,7 @@ func Default() Config {
 		HTTPPort:       envOrDefault("HTTP_PORT", "8080"),
 		JWTSecret:      envOrDefault("JWT_SECRET", "dev-secret"),
 		JWTExpireHours: envOrDefaultInt("JWT_EXPIRE_HOURS", 24),
+		KnowledgeGRPC:  envOrDefault("KNOWLEDGE_SERVICE_GRPC_ADDR", "localhost:9092"),
 	}
 }
 
