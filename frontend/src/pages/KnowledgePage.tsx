@@ -1,60 +1,136 @@
-import { PageHeader } from "../components/PageHeader";
-import { ResultCard } from "../components/ResultCard";
-import { demoKnowledgeItems } from "../services/mockData";
+import { startTransition, useEffect, useState } from "react";
+import { PageHeader } from "@/components/common/PageHeader";
+import { StatCard } from "@/components/common/StatCard";
+import { usePageTitle } from "@/hooks/usePageTitle";
+import { apiClient } from "@/services/api";
+import type { KnowledgeDocument, KnowledgeSearchResult } from "@/types/api";
 
 export function KnowledgePage() {
+  const [query, setQuery] = useState("grpc service boundaries");
+  const [topK, setTopK] = useState(5);
+  const [documents, setDocuments] = useState<KnowledgeDocument[]>([]);
+  const [results, setResults] = useState<KnowledgeSearchResult[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  usePageTitle("Knowledge");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    apiClient
+      .listDocuments()
+      .then((response) => {
+        if (isMounted) {
+          setDocuments(response.items);
+        }
+      })
+      .catch(() => {
+        if (isMounted) {
+          setDocuments([]);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setIsSearching(true);
+    setError(null);
+
+    try {
+      const response = await apiClient.searchKnowledge({
+        query,
+        top_k: topK
+      });
+
+      startTransition(() => {
+        setResults(response.items);
+      });
+    } catch (submitError) {
+      setError(submitError instanceof Error ? submitError.message : "Unable to search knowledge.");
+    } finally {
+      setIsSearching(false);
+    }
+  }
+
   return (
-    <div className="page-stack">
+    <section className="page-stack">
       <PageHeader
-        eyebrow="Knowledge"
-        title="知识库调试"
-        description="MVP 阶段这里先承接文档导入、文档列表和直接检索调试，方便快速验证 RAG 基座。"
+        eyebrow="Knowledge retrieval"
+        title="Inspect what the assistant can cite"
+        description="Use this workspace to test document ingestion output, retrieval quality, and future filters."
       />
 
-      <div className="grid-two">
-        <section className="panel">
-          <h2>导入文档</h2>
-          <label className="field">
-            <span>文档标题</span>
-            <input defaultValue="week07 在线学习后台作业说明" />
-          </label>
-          <label className="field">
-            <span>标签</span>
-            <input defaultValue="week07, koa, react" />
-          </label>
-          <label className="field">
-            <span>内容</span>
-            <textarea rows={8} defaultValue="# 在线学习后台作业说明" />
-          </label>
-          <button className="primary-button" type="button">
-            导入知识
-          </button>
-        </section>
-
-        <section className="panel">
-          <h2>检索调试</h2>
-          <label className="field">
-            <span>查询</span>
-            <input defaultValue="课程管理 服务端排序" />
-          </label>
-          <button className="primary-button" type="button">
-            搜索片段
-          </button>
-        </section>
+      <div className="stats-grid">
+        <StatCard label="Indexed docs" value={String(documents.length)} detail="Document inventory can later come from import and sync jobs." />
+        <StatCard label="Top K" value={String(topK)} detail="Search depth is already wired into the request payload." />
+        <StatCard label="Search mode" value="Direct" detail="Useful for retrieval debugging before responses are stitched into chat." />
       </div>
 
-      <ResultCard title="当前文档与搜索结果">
-        <div className="knowledge-list">
-          {demoKnowledgeItems.map((item) => (
-            <article className="knowledge-item" key={item.chunkId}>
-              <strong>{item.documentTitle}</strong>
-              <p>{item.content}</p>
-              <span>score: {item.score.toFixed(2)}</span>
-            </article>
-          ))}
-        </div>
-      </ResultCard>
-    </div>
+      <div className="content-grid">
+        <section className="surface surface--padded">
+          <form className="form-grid" onSubmit={handleSubmit}>
+            <label className="field">
+              <span>Query</span>
+              <input onChange={(event) => setQuery(event.target.value)} type="text" value={query} />
+            </label>
+
+            <label className="field">
+              <span>Top K</span>
+              <input
+                min={1}
+                onChange={(event) => setTopK(Number(event.target.value) || 1)}
+                type="number"
+                value={topK}
+              />
+            </label>
+
+            {error ? <p className="form-error">{error}</p> : null}
+
+            <button className="button" disabled={isSearching} type="submit">
+              {isSearching ? "Searching..." : "Run search"}
+            </button>
+          </form>
+        </section>
+
+        <section className="surface surface--padded">
+          <h3>Search results</h3>
+          <div className="list-stack">
+            {results.length ? (
+              results.map((item) => (
+                <article className="list-card list-card--rich" key={item.chunk_id}>
+                  <div className="list-card__header">
+                    <strong>{item.document_title}</strong>
+                    <span>{item.score.toFixed(2)}</span>
+                  </div>
+                  <p>{item.content}</p>
+                  <code>{item.origin_path}</code>
+                </article>
+              ))
+            ) : (
+              <p className="surface__description">
+                Search results will appear here with score, source path, and chunk content.
+              </p>
+            )}
+          </div>
+        </section>
+
+        <section className="surface surface--padded">
+          <h3>Document catalog</h3>
+          <div className="list-stack">
+            {documents.map((document) => (
+              <article className="list-card" key={document.document_id}>
+                <strong>{document.title}</strong>
+                <span>{document.source_type}</span>
+              </article>
+            ))}
+          </div>
+        </section>
+      </div>
+    </section>
   );
 }
-

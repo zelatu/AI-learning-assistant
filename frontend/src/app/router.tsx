@@ -1,15 +1,15 @@
-import { createBrowserRouter } from "react-router-dom";
-import { AppLayout } from "../layouts/AppLayout";
-import { ChatPage } from "../pages/ChatPage";
-import { KnowledgePage } from "../pages/KnowledgePage";
-import { LoginPage } from "../pages/LoginPage";
-import { PlanPage } from "../pages/PlanPage";
-import { ProfilePage } from "../pages/ProfilePage";
+import { Navigate, createBrowserRouter } from "react-router-dom";
+import { AppLayout } from "@/layouts/AppLayout";
+import { ChatPage } from "@/pages/ChatPage";
+import { KnowledgePage } from "@/pages/KnowledgePage";
+import { LoginPage } from "@/pages/LoginPage";
+import { PlanPage } from "@/pages/PlanPage";
+import { ProfilePage } from "@/pages/ProfilePage";
 
 export const router = createBrowserRouter([
   {
     path: "/login",
-    element: <LoginPage />,
+    element: <LoginPage />
   },
   {
     path: "/",
@@ -17,21 +17,28 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <ChatPage />,
+        element: <Navigate to="/chat" replace />
+      },
+      {
+        path: "chat",
+        element: <ChatPage />
       },
       {
         path: "plan",
-        element: <PlanPage />,
+        element: <PlanPage />
       },
       {
         path: "knowledge",
-        element: <KnowledgePage />,
+        element: <KnowledgePage />
       },
       {
         path: "profile",
-        element: <ProfilePage />,
-      },
-    ],
+        element: <ProfilePage />
+      }
+    ]
   },
+  {
+    path: "*",
+    element: <Navigate to="/chat" replace />
+  }
 ]);
-

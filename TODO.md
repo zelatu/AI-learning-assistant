@@ -26,9 +26,12 @@
   - Verification: backend service skeleton, proto files, and Go workspace created; `go build ./...` passed in gateway, user-service, knowledge-service, and agent-service.
 - `DONE` Scaffold frontend app and typed API baseline.
   - Verification: frontend scaffold created and `npm run build` passed.
+- `DONE` Restore frontend to the sub-agent structure and remove the simplified override.
+  - Verification: sub-agent style `app/components/layouts/services/hooks/store/types/styles` structure restored and `npm run build` passed again.
 - `DONE` Review scaffold integrity and update task states.
   - Verification: backend `go build ./...` passed for all four services; frontend production build passed.
-- `IN_PROGRESS` Commit and push Feature 0.
+- `DONE` Commit and push Feature 0.
+  - Verification: committed as `26eeb92 feat: scaffold project foundation` and pushed to `origin/master`.
 
 ## Feature 1 - User and Auth MVP
 

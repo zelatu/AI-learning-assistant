@@ -1,36 +1,26 @@
-export type Citation = {
-  documentTitle: string;
-  snippet: string;
-  originPath: string;
-};
+import type { AgentStep, Citation, ChatMode, UserSummary } from "@/types/api";
 
-export type AgentStep = {
-  tool: string;
-  observation: string;
-};
+export type MessageRole = "user" | "assistant" | "system";
 
-export type PlanItem = {
-  day: number;
-  title: string;
-  tasks: string[];
-};
-
-export type PlanData = {
-  summary: string;
-  items: PlanItem[];
-};
-
-export type KnowledgeSearchItem = {
-  chunkId: string;
-  documentTitle: string;
+export type ChatMessage = {
+  id: string;
+  role: MessageRole;
+  mode?: ChatMode;
   content: string;
-  score: number;
+  citations?: Citation[];
+  steps?: AgentStep[];
+  createdAt: string;
 };
 
-export type ProfileData = {
-  currentStage: string;
-  strengths: string[];
-  weakTopics: string[];
-  target: string;
+export type SessionState = {
+  token: string | null;
+  user: UserSummary | null;
 };
 
+export type NavigationItem = {
+  to: string;
+  label: string;
+  description: string;
+};
+
+export type ChatModeView = ChatMode;
