@@ -1,18 +1,26 @@
 package main
 
 import (
-	"fmt"
+	"log"
 
 	"github.com/gujiahao/ai-learning-assistant/gateway/internal/config"
+	"github.com/gujiahao/ai-learning-assistant/gateway/internal/handler"
+	"github.com/gujiahao/ai-learning-assistant/gateway/internal/service"
 	"github.com/gujiahao/ai-learning-assistant/gateway/internal/transport"
-	"github.com/gujiahao/ai-learning-assistant/gateway/pkg/logger"
 )
 
 func main() {
 	cfg := config.Default()
-	server := transport.NewHTTPServer(cfg)
-	log := logger.New(cfg.AppName)
 
+	authService, err := service.Default(cfg)
+	if err != nil {
+		log.Fatalf("init auth service: %v", err)
+	}
+
+	server := transport.NewHTTPServer(cfg, handler.New(authService))
 	log.Printf("starting %s on %s", cfg.AppName, server.Addr())
-	fmt.Println(server.Describe())
+
+	if err := server.Start(); err != nil {
+		log.Fatalf("start gateway: %v", err)
+	}
 }

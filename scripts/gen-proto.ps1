@@ -2,13 +2,27 @@
 param()
 
 $ErrorActionPreference = "Stop"
+$Root = Split-Path -Parent $PSScriptRoot
+$ProtoRoot = Join-Path $Root "proto"
+$OutDir = Join-Path $ProtoRoot "gen"
 
-Write-Host "Proto generation placeholder for AI-learning-assistant."
-Write-Host "Expected inputs:"
-Write-Host "  - protoc installed and available on PATH"
-Write-Host "  - protoc-gen-go installed"
-Write-Host "  - protoc-gen-go-grpc installed"
-Write-Host ""
-Write-Host "Source protos currently live under proto/common, proto/user, proto/knowledge, and proto/agent."
-Write-Host "Generated Go stubs are not checked in by this scaffold because the toolchain is not wired up yet."
-Write-Host "Update this script with concrete protoc commands once generation paths are finalized."
+New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+
+$ProtoFiles = @(
+  (Join-Path $ProtoRoot "common/common.proto")
+  (Join-Path $ProtoRoot "user/user.proto")
+  (Join-Path $ProtoRoot "knowledge/knowledge.proto")
+  (Join-Path $ProtoRoot "agent/agent.proto")
+)
+
+Write-Host "Generating Go proto stubs into $OutDir"
+
+protoc `
+  --proto_path=$ProtoRoot `
+  --go_out=$Root `
+  --go_opt=paths=source_relative `
+  --go-grpc_out=$Root `
+  --go-grpc_opt=paths=source_relative `
+  $ProtoFiles
+
+Write-Host "Proto generation completed."

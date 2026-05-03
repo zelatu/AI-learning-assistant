@@ -35,13 +35,19 @@
 
 ## Feature 1 - User and Auth MVP
 
-- `TODO` Create MySQL migrations for `users`, `user_profiles`, `conversations`, and `messages`.
-- `TODO` Scaffold `user-service` config, models, repository, service, and gRPC server.
-- `TODO` Implement gateway auth handlers: register, login, me.
-- `TODO` Add JWT middleware and request ID middleware.
-- `TODO` Seed one demo user and one default profile.
-- `TODO` Verify login and profile flow end to end.
-- `TODO` Commit and push Feature 1.
+- `DONE` Create MySQL migrations for `users`, `user_profiles`, `conversations`, and `messages`.
+  - Verification: created `deploy/migrations/0001_init_users.sql`, `deploy/migrations/0002_init_conversations.sql`, and `deploy/seed/0001_demo_user.sql`.
+- `DONE` Scaffold `user-service` config, models, repository, service, and gRPC server.
+  - Verification: `user-service` now has real in-memory gRPC MVP handlers and generated stubs; `go build ./...` passes in `services/user-service`.
+- `DONE` Implement gateway auth handlers: register, login, me.
+  - Verification: gateway now exposes real `/api/auth/register`, `/api/auth/login`, `/api/auth/me`, `/api/profile`, and `/api/profile` update handlers.
+- `DONE` Add JWT middleware and request ID middleware.
+  - Verification: gateway now injects request IDs and protects auth/profile routes with JWT validation.
+- `DONE` Seed one demo user and one default profile.
+  - Verification: `deploy/seed/0001_demo_user.sql` added with idempotent demo user/profile seed.
+- `DONE` Verify login and profile flow end to end.
+  - Verification: exercised `/api/auth/register`, `/api/auth/login`, `/api/auth/me`, `GET /api/profile`, and `PUT /api/profile` successfully against a running local gateway.
+- `IN_PROGRESS` Commit and push Feature 1.
 
 ## Feature 2 - Knowledge/RAG MVP
 
