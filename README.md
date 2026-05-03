@@ -586,3 +586,236 @@ AI学习助教/
 - 聊天、分析、规划能力由 `qwen3.6-plus` 承担
 - 文档向量化和查询向量化由 `text-embedding-v4` 承担
 - Embedding 不走 OpenAI compatible，统一由 `knowledge-service` 通过 DashScope 原生接口调用
+
+## 18. 当前本地启动与测试方式
+
+当前仓库已经可以测试两种模式：
+
+- 前端单独启动，使用前端内置 mock 数据
+- 前端 + Gateway 联调，测试登录、获取用户信息、获取/更新画像
+
+注意：
+
+- 目前已经完成并可直接测试的是 `Feature 1 - User and Auth MVP`
+- `knowledge-service`、`agent-service` 还只有骨架，暂时不要期待 RAG/Agent 功能已跑通
+
+### 18.1 环境要求
+
+- Go `1.22+`
+- Node.js `18+`
+- npm
+
+建议先确认版本：
+
+```powershell
+go version
+node -v
+npm -v
+```
+
+### 18.2 方式一：只启动前端（Mock 模式）
+
+这个模式最适合先看页面结构，不依赖后端。
+
+终端 1：
+
+```powershell
+cd D:\Users\Gujiahao\Desktop\AI-learning-assistant\frontend
+npm install
+npm run dev
+```
+
+访问：
+
+```text
+http://localhost:5173
+```
+
+说明：
+
+- 前端默认 `VITE_API_MOCK !== false` 时使用 mock client
+- 也就是说，不额外设置环境变量时，前端会直接使用 mock 数据
+
+### 18.3 方式二：启动前端 + Gateway（联调模式）
+
+这个模式可以测试：
+
+- 注册
+- 登录
+- `/api/auth/me`
+- `/api/profile`
+- 更新画像
+
+#### 第一步：启动 Gateway
+
+终端 1：
+
+```powershell
+cd D:\Users\Gujiahao\Desktop\AI-learning-assistant\gateway
+go mod tidy
+$env:APP_NAME="gateway"
+$env:HTTP_PORT="8080"
+$env:JWT_SECRET="dev-secret"
+$env:JWT_EXPIRE_HOURS="24"
+go run .\cmd\gateway
+```
+
+默认监听：
+
+```text
+http://localhost:8080
+```
+
+健康检查：
+
+```powershell
+Invoke-RestMethod -Uri "http://localhost:8080/healthz" -Method GET
+```
+
+#### 第二步：启动前端并关闭 Mock
+
+终端 2：
+
+```powershell
+cd D:\Users\Gujiahao\Desktop\AI-learning-assistant\frontend
+npm install
+$env:VITE_API_MOCK="false"
+npm run dev
+```
+
+访问：
+
+```text
+http://localhost:5173
+```
+
+说明：
+
+- 当前前端请求地址写死为相对路径 `/api`
+- 因此前端开发服务器和 Gateway 端口不同的时候，浏览器会跨域
+- 目前仓库里还没有配 Vite proxy 和 Gateway CORS，所以真正浏览器联调时，最稳妥的方式还是先用接口工具直接测 Gateway
+
+### 18.4 方式三：直接用 HTTP 命令测试 Gateway
+
+这是当前最稳定的联调验证方式。
+
+先启动 Gateway：
+
+```powershell
+cd D:\Users\Gujiahao\Desktop\AI-learning-assistant\gateway
+go run .\cmd\gateway
+```
+
+#### 注册
+
+```powershell
+$body = @{
+  username = "feature1user"
+  password = "demo123"
+  nickname = "Feature One"
+} | ConvertTo-Json
+
+Invoke-RestMethod `
+  -Uri "http://localhost:8080/api/auth/register" `
+  -Method POST `
+  -ContentType "application/json" `
+  -Body $body
+```
+
+#### 登录
+
+```powershell
+$loginBody = @{
+  username = "gujiahao"
+  password = "123456"
+} | ConvertTo-Json
+
+$login = Invoke-RestMethod `
+  -Uri "http://localhost:8080/api/auth/login" `
+  -Method POST `
+  -ContentType "application/json" `
+  -Body $loginBody
+
+$token = $login.data.token
+$token
+```
+
+#### 获取当前用户
+
+```powershell
+$headers = @{
+  Authorization = "Bearer $token"
+}
+
+Invoke-RestMethod `
+  -Uri "http://localhost:8080/api/auth/me" `
+  -Method GET `
+  -Headers $headers
+```
+
+#### 获取学习画像
+
+```powershell
+Invoke-RestMethod `
+  -Uri "http://localhost:8080/api/profile" `
+  -Method GET `
+  -Headers $headers
+```
+
+#### 更新学习画像
+
+```powershell
+$profileBody = @{
+  current_stage = "feature-1-verified"
+  strengths = @("Go", "React")
+  weak_topics = @("grpc")
+  target = "Finish Feature 1"
+} | ConvertTo-Json
+
+Invoke-RestMethod `
+  -Uri "http://localhost:8080/api/profile" `
+  -Method PUT `
+  -Headers $headers `
+  -ContentType "application/json" `
+  -Body $profileBody
+```
+
+### 18.5 user-service 当前如何单独启动
+
+虽然目前 `gateway` 里的登录和画像链路还是内存实现，没有真正接 `user-service`，但 `user-service` 自己已经可以单独启动。
+
+终端 3：
+
+```powershell
+cd D:\Users\Gujiahao\Desktop\AI-learning-assistant\services\user-service
+go mod tidy
+$env:USER_SERVICE_APP_NAME="user-service"
+$env:USER_SERVICE_GRPC_PORT="9091"
+go run .\cmd\user-service
+```
+
+默认监听：
+
+```text
+localhost:9091
+```
+
+说明：
+
+- 当前它是 in-memory gRPC MVP
+- 已经实现 proto 对应的 profile / weak topics / homework progress / save chat history
+- 但 `gateway -> user-service` 的真正 gRPC 串联会在后续阶段继续接
+
+### 18.6 当前测试结论
+
+当前你可以这样理解：
+
+- 如果要看 UI：跑前端 mock
+- 如果要测 Feature 1：跑 Gateway，用 PowerShell 调接口
+- 如果要看 `user-service`：单独起 gRPC 服务
+
+当前还不建议说“完整前后端联调已完成”，因为：
+
+- 浏览器到 Gateway 的跨域代理还没补
+- Gateway 还没有真正通过 gRPC 调 `user-service`
+- `knowledge-service` 和 `agent-service` 还没进入可测试业务阶段

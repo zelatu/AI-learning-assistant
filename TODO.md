@@ -47,7 +47,8 @@
   - Verification: `deploy/seed/0001_demo_user.sql` added with idempotent demo user/profile seed.
 - `DONE` Verify login and profile flow end to end.
   - Verification: exercised `/api/auth/register`, `/api/auth/login`, `/api/auth/me`, `GET /api/profile`, and `PUT /api/profile` successfully against a running local gateway.
-- `IN_PROGRESS` Commit and push Feature 1.
+- `DONE` Commit and push Feature 1.
+  - Verification: committed as `d967c9c feat: implement user auth mvp` and pushed to `origin/master`.
 
 ## Feature 2 - Knowledge/RAG MVP
 
