@@ -18,6 +18,16 @@ func main() {
 		log.Fatalf("init auth service: %v", err)
 	}
 
+	agentClient, err := client.NewGRPCAgentClient(cfg.AgentGRPC)
+	if err != nil {
+		log.Fatalf("agent grpc unavailable: %v", err)
+	}
+	defer func() {
+		if closeErr := agentClient.Close(); closeErr != nil {
+			log.Printf("close agent client: %v", closeErr)
+		}
+	}()
+
 	var knowledgeClient client.KnowledgeClient
 	knowledgeClient, err = client.NewGRPCKnowledgeClient(cfg.KnowledgeGRPC)
 	if err != nil {
@@ -30,9 +40,10 @@ func main() {
 		}
 	}()
 
+	agentService := service.NewAgent(agentClient)
 	knowledgeService := service.NewKnowledge(knowledgeClient)
 
-	server := transport.NewHTTPServer(cfg, handler.New(authService, knowledgeService))
+	server := transport.NewHTTPServer(cfg, handler.New(authService, agentService, knowledgeService))
 	log.Printf("starting %s on %s", cfg.AppName, server.Addr())
 
 	if err := server.Start(); err != nil {

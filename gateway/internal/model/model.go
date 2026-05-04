@@ -22,6 +22,26 @@ type LoginResponse struct {
 	User  UserSummary `json:"user"`
 }
 
+type ChatRequest struct {
+	Mode           string `json:"mode"`
+	Message        string `json:"message"`
+	ConversationID string `json:"conversation_id"`
+	Stream         bool   `json:"stream"`
+}
+
+type Citation struct {
+	DocumentTitle string `json:"documentTitle"`
+	Snippet       string `json:"snippet"`
+	OriginPath    string `json:"originPath"`
+}
+
+type ChatResponse struct {
+	ConversationID string     `json:"conversation_id"`
+	Mode           string     `json:"mode"`
+	Answer         string     `json:"answer"`
+	Citations      []Citation `json:"citations"`
+}
+
 type ProfileResponse struct {
 	CurrentStage string   `json:"current_stage"`
 	Strengths    []string `json:"strengths"`

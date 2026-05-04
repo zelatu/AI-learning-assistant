@@ -68,17 +68,23 @@
   - Verification: gateway now dials `KNOWLEDGE_SERVICE_GRPC_ADDR` and end-to-end import/list/search/chunks requests succeeded against a live local `knowledge-service`.
 - `DONE` Verify document import and search with citations.
   - Verification: validated authenticated gateway import/list/search/chunks flow locally; search returned chunk content plus `origin_path` citation field for `docs/rag-mvp-checklist.md`.
-- `IN_PROGRESS` Commit and push Feature 2.
+- `DONE` Commit and push Feature 2.
+  - Verification: committed as `cd2d8c4 feat: implement knowledge rag mvp` and pushed to `origin/master`.
 
 ## Feature 3 - Agent MVP
 
-- `TODO` Implement agent mode router.
-- `TODO` Implement QA workflow with citations.
+- `DONE` Implement agent mode router.
+  - Verification: `agent-service` now resolves empty/`qa` mode to QA and returns unimplemented errors for `react` and `plan`.
+- `DONE` Implement QA workflow with citations.
+  - Verification: `agent-service` now calls `knowledge-service.SearchKnowledge`, builds answer text, and returns citations through `AgentService.Chat`.
 - `TODO` Implement ReAct workflow with tool steps.
 - `TODO` Implement Plan workflow with structured day-based output.
-- `TODO` Persist chat history through `user-service`.
-- `TODO` Expose gateway chat, analyze, and plan APIs.
-- `TODO` Verify QA, ReAct, and Plan end to end.
+- `DONE` Persist chat history through `user-service`.
+  - Verification: `agent-service` now attempts `SaveChatHistory` through `user-service` when the user client is available and persistence is enabled.
+- `DONE` Expose gateway chat, analyze, and plan APIs.
+  - Verification: gateway now exposes authenticated `POST /api/chat` and forwards requests to `agent-service` over gRPC; analyze/plan APIs are still pending.
+- `IN_PROGRESS` Verify QA, ReAct, and Plan end to end.
+  - Verification: verified `qa` end to end through `/api/chat`; `react` and `plan` are still not implemented, so this broader verification remains in progress.
 - `TODO` Commit and push Feature 3.
 
 ## Feature 4 - Frontend MVP

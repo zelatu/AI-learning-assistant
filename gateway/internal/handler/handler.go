@@ -14,12 +14,14 @@ import (
 
 type Handler struct {
 	auth      *service.AuthService
+	agent     *service.AgentService
 	knowledge *service.KnowledgeService
 }
 
-func New(auth *service.AuthService, knowledge *service.KnowledgeService) *Handler {
+func New(auth *service.AuthService, agent *service.AgentService, knowledge *service.KnowledgeService) *Handler {
 	return &Handler{
 		auth:      auth,
+		agent:     agent,
 		knowledge: knowledge,
 	}
 }
@@ -32,6 +34,7 @@ func (h *Handler) RegisterRoutes(router *gin.Engine) {
 		authGroup.POST("/login", h.login)
 		authGroup.GET("/me", middleware.RequireAuth(h.auth), h.me)
 
+		api.POST("/chat", middleware.RequireAuth(h.auth), h.chat)
 		api.GET("/profile", middleware.RequireAuth(h.auth), h.getProfile)
 		api.PUT("/profile", middleware.RequireAuth(h.auth), h.updateProfile)
 
@@ -112,6 +115,34 @@ func (h *Handler) getProfile(ctx *gin.Context) {
 	}
 
 	response.OK(ctx, profile)
+}
+
+func (h *Handler) chat(ctx *gin.Context) {
+	userID := middleware.MustUserID(ctx)
+
+	var req model.ChatRequest
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		response.Error(ctx, http.StatusBadRequest, 4001, "invalid request body")
+		return
+	}
+
+	if req.Message == "" {
+		response.Error(ctx, http.StatusBadRequest, 4001, "message is required")
+		return
+	}
+
+	chatResponse, err := h.agent.Chat(ctx.Request.Context(), userID, req)
+	if err != nil {
+		if errors.Is(err, service.ErrInvalidChatMode) {
+			response.Error(ctx, http.StatusBadRequest, 4001, "mode must be one of qa, react, or plan")
+			return
+		}
+
+		response.Error(ctx, http.StatusBadGateway, 5003, "chat failed")
+		return
+	}
+
+	response.OK(ctx, chatResponse)
 }
 
 func (h *Handler) updateProfile(ctx *gin.Context) {

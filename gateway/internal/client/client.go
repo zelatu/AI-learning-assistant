@@ -12,6 +12,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 
+	agentv1 "github.com/gujiahao/ai-learning-assistant/gateway/agent"
 	commonv1 "github.com/gujiahao/ai-learning-assistant/gateway/common"
 	"github.com/gujiahao/ai-learning-assistant/gateway/internal/model"
 	knowledgev1 "github.com/gujiahao/ai-learning-assistant/gateway/knowledge"
@@ -32,6 +33,66 @@ type KnowledgeClient interface {
 	SearchKnowledge(ctx context.Context, req model.SearchKnowledgeRequest) (model.SearchKnowledgeResponse, error)
 	GetDocumentChunks(ctx context.Context, documentID string) (model.GetDocumentChunksResponse, error)
 	Close() error
+}
+
+type AgentClient interface {
+	Chat(ctx context.Context, userID string, req model.ChatRequest) (model.ChatResponse, error)
+	Close() error
+}
+
+type GRPCAgentClient struct {
+	conn   *grpc.ClientConn
+	client agentv1.AgentServiceClient
+}
+
+func NewGRPCAgentClient(address string) (*GRPCAgentClient, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	conn, err := grpc.DialContext(ctx, address, grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithBlock())
+	if err != nil {
+		return nil, fmt.Errorf("dial agent-service grpc at %s: %w", address, err)
+	}
+
+	return &GRPCAgentClient{
+		conn:   conn,
+		client: agentv1.NewAgentServiceClient(conn),
+	}, nil
+}
+
+func (c *GRPCAgentClient) Chat(ctx context.Context, userID string, req model.ChatRequest) (model.ChatResponse, error) {
+	resp, err := c.client.Chat(ctx, &agentv1.ChatRequest{
+		UserId:         userID,
+		ConversationId: req.ConversationID,
+		Mode:           req.Mode,
+		Message:        req.Message,
+	})
+	if err != nil {
+		return model.ChatResponse{}, err
+	}
+
+	citations := make([]model.Citation, 0, len(resp.GetCitations()))
+	for _, citation := range resp.GetCitations() {
+		citations = append(citations, model.Citation{
+			DocumentTitle: citation.GetDocumentTitle(),
+			Snippet:       citation.GetSnippet(),
+			OriginPath:    citation.GetOriginPath(),
+		})
+	}
+
+	return model.ChatResponse{
+		ConversationID: resp.GetConversationId(),
+		Mode:           resp.GetMode(),
+		Answer:         resp.GetAnswer(),
+		Citations:      citations,
+	}, nil
+}
+
+func (c *GRPCAgentClient) Close() error {
+	if c == nil || c.conn == nil {
+		return nil
+	}
+	return c.conn.Close()
 }
 
 type GRPCKnowledgeClient struct {

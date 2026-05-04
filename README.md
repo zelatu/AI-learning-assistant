@@ -598,7 +598,7 @@ AI学习助教/
 
 - 目前已经完成并可直接测试的是 `Feature 1 - User and Auth MVP`
 - `knowledge-service` 已经完成可运行 MVP，但当前 `gateway` 侧仍是 stub knowledge client，占位联调为主
-- `agent-service` 还只有骨架，暂时不要期待 Agent 工作流已跑通
+- `agent-service` 已经完成 QA 模式 MVP，并支持通过 `gateway /api/chat` 联调；`react` 和 `plan` 仍未完成
 
 ### 18.1 环境要求
 
@@ -819,8 +819,8 @@ localhost:9091
 
 - 浏览器到 Gateway 的跨域代理还没补
 - Gateway 还没有真正通过 gRPC 调 `user-service`
-- Gateway 还没有真正通过 gRPC 调 `knowledge-service`
-- `agent-service` 还没进入可测试业务阶段
+- `react` 和 `plan` 模式还没有实现
+- 浏览器侧跨域代理还没补，所以完整前端联调仍需后续继续完善
 
 ### 18.7 Gateway 知识库接口占位现状
 

@@ -1,3 +1,3 @@
 package prompts
 
-const DefaultSystemPrompt = "You are the AI learning assistant placeholder."
+const QASystemPrompt = "Answer using the retrieved knowledge chunks. Prefer concise explanations and include source-backed citations only from retrieved material."
