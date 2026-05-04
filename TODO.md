@@ -87,7 +87,8 @@
   - Verification: gateway now exposes authenticated `POST /api/chat`, `POST /api/analyze`, and `POST /api/plan`, and forwards them to `agent-service` over gRPC.
 - `DONE` Verify QA, ReAct, and Plan end to end.
   - Verification: verified `qa` end to end through `/api/chat`; verified `react` end to end through `/api/analyze`; verified `plan` end to end through `/api/plan` using freshly registered local users and stable local service launches on May 4, 2026.
-- `IN_PROGRESS` Commit and push Feature 3.
+- `DONE` Commit and push Feature 3.
+  - Verification: committed as `9ad3488 feat: complete agent mvp workflows` and pushed to `origin/master`.
 
 ## Feature 4 - Frontend MVP
 
