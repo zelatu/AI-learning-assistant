@@ -20,6 +20,17 @@ func NewHTTPServer(cfg config.Config, h *handler.Handler) *HTTPServer {
 	router := gin.New()
 	router.Use(gin.Recovery())
 	router.Use(middleware.RequestID())
+	router.Use(func(ctx *gin.Context) {
+		ctx.Header("Access-Control-Allow-Origin", "*")
+		ctx.Header("Access-Control-Allow-Headers", "Authorization, Content-Type, Accept")
+		ctx.Header("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS")
+		if ctx.Request.Method == http.MethodOptions {
+			ctx.Status(http.StatusNoContent)
+			ctx.Abort()
+			return
+		}
+		ctx.Next()
+	})
 
 	router.GET("/healthz", func(ctx *gin.Context) {
 		ctx.JSON(http.StatusOK, gin.H{

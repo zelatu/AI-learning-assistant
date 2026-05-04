@@ -592,19 +592,27 @@ AI学习助教/
 当前仓库已经可以测试两种模式：
 
 - 前端单独启动，使用前端内置 mock 数据
-- 前端 + Gateway 联调，测试登录、获取用户信息、获取/更新画像
+- 前端 + Gateway + gRPC 服务联调，测试登录、QA、ReAct、Plan、知识检索和画像更新
 
 注意：
 
-- 目前已经完成并可直接测试的是 `Feature 1 - User and Auth MVP`
-- `knowledge-service` 已经完成可运行 MVP，但当前 `gateway` 侧仍是 stub knowledge client，占位联调为主
-- `agent-service` 已经完成 QA 模式 MVP，并支持通过 `gateway /api/chat` 联调；`react` 和 `plan` 仍未完成
+- 当前已经完成并可直接测试的是：
+  - `Feature 1 - User and Auth MVP`
+  - `Feature 2 - Knowledge/RAG MVP`
+  - `Feature 3 - Agent MVP`
+  - `Feature 4 - Frontend MVP`
+- `gateway` 已经通过 gRPC 接入 `knowledge-service` 和 `agent-service`
+- 前端已经对齐当前真实接口：
+  - `qa -> /api/chat`
+  - `react -> /api/analyze`
+  - `plan -> /api/plan`
 
 ### 18.1 环境要求
 
 - Go `1.22+`
 - Node.js `18+`
 - npm
+- Docker Desktop（可选，用于 `docker compose` 启动基础依赖）
 
 建议先确认版本：
 
@@ -637,27 +645,58 @@ http://localhost:5173
 - 前端默认 `VITE_API_MOCK !== false` 时使用 mock client
 - 也就是说，不额外设置环境变量时，前端会直接使用 mock 数据
 
-### 18.3 方式二：启动前端 + Gateway（联调模式）
+### 18.3 方式二：启动完整后端链路 + 前端（联调模式）
 
 这个模式可以测试：
 
-- 注册
 - 登录
-- `/api/auth/me`
+- `/api/chat`
+- `/api/analyze`
+- `/api/plan`
+- `/api/knowledge/import`
+- `/api/knowledge/search`
 - `/api/profile`
 - 更新画像
 
-#### 第一步：启动 Gateway
+#### 第一步：启动 user-service
 
 终端 1：
 
 ```powershell
+cd D:\Users\Gujiahao\Desktop\AI-learning-assistant\services\user-service
+go run .\cmd\user-service
+```
+
+默认监听：`localhost:9091`
+
+#### 第二步：启动 knowledge-service
+
+终端 2：
+
+```powershell
+cd D:\Users\Gujiahao\Desktop\AI-learning-assistant\services\knowledge-service
+go run .\cmd\knowledge-service
+```
+
+默认监听：`localhost:9092`
+
+#### 第三步：启动 agent-service
+
+终端 3：
+
+```powershell
+cd D:\Users\Gujiahao\Desktop\AI-learning-assistant\services\agent-service
+go run .\cmd\agent-service
+```
+
+默认监听：`localhost:9093`
+
+#### 第四步：启动 Gateway
+
+终端 4：
+
+```powershell
 cd D:\Users\Gujiahao\Desktop\AI-learning-assistant\gateway
-go mod tidy
-$env:APP_NAME="gateway"
-$env:HTTP_PORT="8080"
-$env:JWT_SECRET="dev-secret"
-$env:JWT_EXPIRE_HOURS="24"
 go run .\cmd\gateway
 ```
 
@@ -673,9 +712,9 @@ http://localhost:8080
 Invoke-RestMethod -Uri "http://localhost:8080/healthz" -Method GET
 ```
 
-#### 第二步：启动前端并关闭 Mock
+#### 第五步：启动前端并关闭 Mock
 
-终端 2：
+终端 5：
 
 ```powershell
 cd D:\Users\Gujiahao\Desktop\AI-learning-assistant\frontend
@@ -693,35 +732,51 @@ http://localhost:5173
 说明：
 
 - 当前前端请求地址写死为相对路径 `/api`
-- 因此前端开发服务器和 Gateway 端口不同的时候，浏览器会跨域
-- 目前仓库里还没有配 Vite proxy 和 Gateway CORS，所以真正浏览器联调时，最稳妥的方式还是先用接口工具直接测 Gateway
+- 当前仓库已经配置了 Vite dev proxy 和 Gateway CORS
+- 也就是说，`http://localhost:5173` 可以直接走浏览器联调当前后端链路
 
-### 18.4 方式三：直接用 HTTP 命令测试 Gateway
+### 18.4 方式三：使用 Docker Compose 启动基础依赖
+
+当前仓库已经提供基础依赖的 compose 文件：
+
+`deploy/compose/docker-compose.yml`
+
+可启动：
+
+- `MySQL 8`
+- `Redis 7`
+- `Qdrant`
+
+启动命令：
+
+```powershell
+cd D:\Users\Gujiahao\Desktop\AI-learning-assistant
+docker compose -f .\deploy\compose\docker-compose.yml up -d
+```
+
+查看状态：
+
+```powershell
+docker compose -f .\deploy\compose\docker-compose.yml ps
+```
+
+停止命令：
+
+```powershell
+docker compose -f .\deploy\compose\docker-compose.yml down
+```
+
+说明：
+
+- 当前 compose 主要用于拉起基础依赖
+- 业务服务仍建议先按上面的 `go run` 方式启动，便于本地调试
+- 后续可以继续把 `gateway / user-service / knowledge-service / agent-service / frontend` 纳入 compose
+
+### 18.5 方式四：直接用 HTTP 命令测试 Gateway
 
 这是当前最稳定的联调验证方式。
 
-先启动 Gateway：
-
-```powershell
-cd D:\Users\Gujiahao\Desktop\AI-learning-assistant\gateway
-go run .\cmd\gateway
-```
-
-#### 注册
-
-```powershell
-$body = @{
-  username = "feature1user"
-  password = "demo123"
-  nickname = "Feature One"
-} | ConvertTo-Json
-
-Invoke-RestMethod `
-  -Uri "http://localhost:8080/api/auth/register" `
-  -Method POST `
-  -ContentType "application/json" `
-  -Body $body
-```
+先按上面的步骤启动 `user-service`、`knowledge-service`、`agent-service`、`gateway`。
 
 #### 登录
 
@@ -741,7 +796,7 @@ $token = $login.data.token
 $token
 ```
 
-#### 获取当前用户
+#### QA 聊天
 
 ```powershell
 $headers = @{
@@ -749,12 +804,77 @@ $headers = @{
 }
 
 Invoke-RestMethod `
-  -Uri "http://localhost:8080/api/auth/me" `
-  -Method GET `
-  -Headers $headers
+  -Uri "http://localhost:8080/api/chat" `
+  -Method POST `
+  -Headers $headers `
+  -ContentType "application/json" `
+  -Body (@{
+    mode = "qa"
+    message = "grpc 和 RAG 哪个更该先做？"
+    stream = $false
+  } | ConvertTo-Json)
 ```
 
-#### 获取学习画像
+#### ReAct 分析
+
+```powershell
+Invoke-RestMethod `
+  -Uri "http://localhost:8080/api/analyze" `
+  -Method POST `
+  -Headers $headers `
+  -ContentType "application/json" `
+  -Body (@{
+    question = "我现在应该先补 grpc 还是先补 RAG？"
+  } | ConvertTo-Json)
+```
+
+#### Plan 规划
+
+```powershell
+Invoke-RestMethod `
+  -Uri "http://localhost:8080/api/plan" `
+  -Method POST `
+  -Headers $headers `
+  -ContentType "application/json" `
+  -Body (@{
+    goal = "7 天内完成 AI 学习助手联调"
+    duration_days = 5
+  } | ConvertTo-Json)
+```
+
+#### 导入知识文档
+
+```powershell
+Invoke-RestMethod `
+  -Uri "http://localhost:8080/api/knowledge/import" `
+  -Method POST `
+  -Headers $headers `
+  -ContentType "application/json" `
+  -Body (@{
+    title = "frontend integration notes"
+    source_type = "markdown"
+    content = "# frontend`n`nwire chat analyze and plan to real gateway endpoints"
+    tags = @("frontend", "integration")
+    origin_path = "docs/frontend-integration-notes.md"
+  } | ConvertTo-Json)
+```
+
+#### 检索知识
+
+```powershell
+Invoke-RestMethod `
+  -Uri "http://localhost:8080/api/knowledge/search" `
+  -Method POST `
+  -Headers $headers `
+  -ContentType "application/json" `
+  -Body (@{
+    query = "frontend gateway endpoints"
+    top_k = 3
+    tags = @("frontend")
+  } | ConvertTo-Json)
+```
+
+#### 获取和更新学习画像
 
 ```powershell
 Invoke-RestMethod `
@@ -763,14 +883,12 @@ Invoke-RestMethod `
   -Headers $headers
 ```
 
-#### 更新学习画像
-
 ```powershell
 $profileBody = @{
-  current_stage = "feature-1-verified"
-  strengths = @("Go", "React")
-  weak_topics = @("grpc")
-  target = "Finish Feature 1"
+  current_stage = "feature-5-demo"
+  strengths = @("Go", "React", "integration")
+  weak_topics = @("demo polish", "compose")
+  target = "Ship a stable end-to-end demo"
 } | ConvertTo-Json
 
 Invoke-RestMethod `
@@ -781,71 +899,22 @@ Invoke-RestMethod `
   -Body $profileBody
 ```
 
-### 18.5 user-service 当前如何单独启动
+### 18.6 当前推荐的最小联调顺序
 
-虽然目前 `gateway` 里的登录和画像链路还是内存实现，没有真正接 `user-service`，但 `user-service` 自己已经可以单独启动。
+如果你想最快验证当前项目完整链路，建议顺序是：
 
-终端 3：
-
-```powershell
-cd D:\Users\Gujiahao\Desktop\AI-learning-assistant\services\user-service
-go mod tidy
-$env:USER_SERVICE_APP_NAME="user-service"
-$env:USER_SERVICE_GRPC_PORT="9091"
-go run .\cmd\user-service
-```
-
-默认监听：
-
-```text
-localhost:9091
-```
-
-说明：
-
-- 当前它是 in-memory gRPC MVP
-- 已经实现 proto 对应的 profile / weak topics / homework progress / save chat history
-- 但 `gateway -> user-service` 的真正 gRPC 串联会在后续阶段继续接
-
-### 18.6 当前测试结论
-
-当前你可以这样理解：
-
-- 如果要看 UI：跑前端 mock
-- 如果要测 Feature 1：跑 Gateway，用 PowerShell 调接口
-- 如果要看 `user-service`：单独起 gRPC 服务
-
-当前还不建议说“完整前后端联调已完成”，因为：
-
-- 浏览器到 Gateway 的跨域代理还没补
-- Gateway 还没有真正通过 gRPC 调 `user-service`
-- `react` 和 `plan` 模式还没有实现
-- 浏览器侧跨域代理还没补，所以完整前端联调仍需后续继续完善
-
-### 18.7 Gateway 知识库接口占位现状
-
-当前 `gateway` 已补齐最小知识库 HTTP 门面接口：
-
-- `POST /api/knowledge/import`
-- `GET /api/knowledge/documents`
-- `POST /api/knowledge/search`
-- `GET /api/knowledge/documents/:documentID/chunks`
-
-说明：
-
-- 这些接口目前沿用现有 JWT 鉴权行为，必须携带 `Authorization: Bearer <token>`
-- 当前 `gateway` 已优先通过 `KNOWLEDGE_SERVICE_GRPC_ADDR` 直连 `knowledge-service`
-- 如果知识服务不可用，`gateway` 会回退到内置 fallback stub，方便本地 UI/接口调试
-- 当前 HTTP 路由和鉴权流程已稳定，后续只需要继续增强知识服务内部存储与检索能力
-
-### 18.8 knowledge-service 当前可测试范围
-
-当前 `knowledge-service` 已具备单独运行和验证的 MVP 能力：
-
-- `ImportDocument`
-- `ListDocuments`
-- `SearchKnowledge`
-- `GetDocumentChunks`
+1. 启动 `docker compose` 基础依赖（可选）
+2. 启动 `user-service`
+3. 启动 `knowledge-service`
+4. 启动 `agent-service`
+5. 启动 `gateway`
+6. 启动前端并设置 `VITE_API_MOCK=false`
+7. 登录后依次验证：
+   - `Chat -> QA`
+   - `Chat -> ReAct`
+   - `Chat -> Plan`
+   - `Knowledge -> Import + Search`
+   - `Profile -> Update`
 
 当前实现状态：
 

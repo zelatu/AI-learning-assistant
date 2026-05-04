@@ -104,16 +104,21 @@
   - Verification: plan page now renders `summary + items` from `/api/plan`, profile page loads and updates the real profile shape, and frontend production build passed.
 - `DONE` Verify frontend to gateway integration for core flows.
   - Verification: on May 4, 2026, validated login, `/api/chat`, `/api/analyze`, `/api/plan`, `/api/knowledge/import`, `/api/knowledge/search`, `GET /api/profile`, and `PUT /api/profile` against the running local gateway using the same payload shapes now used by the frontend.
-- `IN_PROGRESS` Commit and push Feature 4.
+- `DONE` Commit and push Feature 4.
+  - Verification: committed as `9772741 feat: connect frontend mvp to gateway flows` and pushed to `origin/master`.
 
 ## Feature 5 - Integration and Demo
 
-- `TODO` Create Docker Compose baseline for local development.
+- `DONE` Create Docker Compose baseline for local development.
+  - Verification: added `deploy/compose/docker-compose.yml` for `mysql`, `redis`, and `qdrant`, plus service Dockerfiles for `gateway`, `user-service`, `knowledge-service`, and `agent-service`.
 - `DONE` Add env examples and startup notes.
   - Verification: added root `.env.example` with DashScope, service address, and gateway startup variables for local development.
 - `DONE` Wire local `.env` loading for Go services and store DashScope API key in ignored local config.
   - Verification: gateway, user-service, knowledge-service, and agent-service now auto-load the nearest root `.env`; local `.env` stores the provided DashScope key and `go build ./...` passed in all four Go modules.
-- `TODO` Prepare demo seed data and fixed evaluation questions.
-- `TODO` Run end-to-end verification across the full stack.
-- `TODO` Update docs if implementation diverges from design.
-- `TODO` Commit and push Feature 5.
+- `DONE` Prepare demo seed data and fixed evaluation questions.
+  - Verification: added `deploy/demo/demo-checklist.md` with fixed demo account, fixed QA/ReAct/Plan prompts, and a recommended walkthrough sequence.
+- `DONE` Run end-to-end verification across the full stack.
+  - Verification: on May 4, 2026, validated `healthz`, login, `/api/chat`, `/api/analyze`, `/api/plan`, `/api/knowledge/import`, `/api/knowledge/search`, `GET /api/profile`, and `PUT /api/profile` against the live full stack (`user-service`, `knowledge-service`, `agent-service`, `gateway`).
+- `DONE` Update docs if implementation diverges from design.
+  - Verification: `README.md` now reflects the current real startup flow, browser proxy/CORS support, compose usage, and the actual `/api/chat`, `/api/analyze`, `/api/plan`, knowledge, and profile verification steps.
+- `IN_PROGRESS` Commit and push Feature 5.
