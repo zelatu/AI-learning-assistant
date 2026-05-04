@@ -1,25 +1,30 @@
 import { clearSession, getSessionSnapshot } from "@/store/sessionStore";
 import type {
+  AnalyzeRequest,
+  AnalyzeResponse,
   ApiEnvelope,
   ChatRequest,
   ChatResponse,
+  ImportKnowledgeRequest,
+  ImportKnowledgeResponse,
   KnowledgeDocumentsResponse,
   KnowledgeSearchRequest,
   KnowledgeSearchResponse,
   LoginRequest,
   LoginResponse,
-  PlanListResponse,
   PlanRequest,
   PlanResponse,
+  UserSummary,
   ProfileResponse
 } from "@/types/api";
 
 export interface ApiClient {
   login(input: LoginRequest): Promise<LoginResponse>;
-  getCurrentUser(): Promise<ProfileResponse>;
+  getCurrentUser(): Promise<UserSummary>;
   sendChat(input: ChatRequest): Promise<ChatResponse>;
+  analyzeLearning(input: AnalyzeRequest): Promise<AnalyzeResponse>;
   generatePlan(input: PlanRequest): Promise<PlanResponse>;
-  listPlans(): Promise<PlanListResponse>;
+  importKnowledge(input: ImportKnowledgeRequest): Promise<ImportKnowledgeResponse>;
   searchKnowledge(input: KnowledgeSearchRequest): Promise<KnowledgeSearchResponse>;
   listDocuments(): Promise<KnowledgeDocumentsResponse>;
   getProfile(): Promise<ProfileResponse>;
@@ -47,13 +52,20 @@ export class HttpApiClient implements ApiClient {
   }
 
   async getCurrentUser() {
-    return this.request<ProfileResponse>("/auth/me", {
+    return this.request<UserSummary>("/auth/me", {
       method: "GET"
     });
   }
 
   async sendChat(input: ChatRequest) {
     return this.request<ChatResponse>("/chat", {
+      method: "POST",
+      body: JSON.stringify(input)
+    });
+  }
+
+  async analyzeLearning(input: AnalyzeRequest) {
+    return this.request<AnalyzeResponse>("/analyze", {
       method: "POST",
       body: JSON.stringify(input)
     });
@@ -66,12 +78,13 @@ export class HttpApiClient implements ApiClient {
     });
   }
 
-  async listPlans() {
-    return this.request<PlanListResponse>("/plans", {
-      method: "GET"
+  async importKnowledge(input: ImportKnowledgeRequest) {
+    return this.request<ImportKnowledgeResponse>("/knowledge/import", {
+      method: "POST",
+      body: JSON.stringify(input)
     });
   }
-
+  
   async searchKnowledge(input: KnowledgeSearchRequest) {
     return this.request<KnowledgeSearchResponse>("/knowledge/search", {
       method: "POST",

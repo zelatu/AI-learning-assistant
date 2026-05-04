@@ -42,10 +42,19 @@ export type AgentStep = {
 
 export type ChatResponse = {
   conversation_id: string;
-  mode: ChatMode;
+  mode: "qa";
   answer: string;
   citations: Citation[];
-  steps?: AgentStep[];
+};
+
+export type AnalyzeRequest = {
+  question: string;
+};
+
+export type AnalyzeResponse = {
+  mode: "react";
+  answer: string;
+  steps: AgentStep[];
 };
 
 export type PlanRequest = {
@@ -60,28 +69,19 @@ export type PlanItem = {
 };
 
 export type PlanResponse = {
-  mode: "plan";
   summary: string;
-  plan: PlanItem[];
-};
-
-export type PlanListItem = {
-  id: string;
-  title: string;
-  created_at: string;
-};
-
-export type PlanListResponse = {
-  items: PlanListItem[];
+  items: PlanItem[];
 };
 
 export type KnowledgeSearchRequest = {
   query: string;
   top_k: number;
+  tags?: string[];
 };
 
 export type KnowledgeSearchResult = {
   chunk_id: string;
+  document_id: string;
   document_title: string;
   content: string;
   score: number;
@@ -89,17 +89,35 @@ export type KnowledgeSearchResult = {
 };
 
 export type KnowledgeSearchResponse = {
-  items: KnowledgeSearchResult[];
+  chunks: KnowledgeSearchResult[];
 };
 
 export type KnowledgeDocument = {
   document_id: string;
   title: string;
   source_type: string;
+  tags?: string[];
 };
 
 export type KnowledgeDocumentsResponse = {
   items: KnowledgeDocument[];
+  page?: {
+    page: number;
+    page_size: number;
+    total: number;
+  };
+};
+
+export type ImportKnowledgeRequest = {
+  title: string;
+  source_type: string;
+  content: string;
+  tags: string[];
+  origin_path: string;
+};
+
+export type ImportKnowledgeResponse = {
+  document_id: string;
 };
 
 export type ProfileResponse = {

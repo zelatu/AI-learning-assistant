@@ -7,8 +7,8 @@ import { apiClient } from "@/services/api";
 export function LoginPage() {
   const navigate = useNavigate();
   const { isAuthenticated, setSession } = useSession();
-  const [username, setUsername] = useState("demo");
-  const [password, setPassword] = useState("demo123");
+  const [username, setUsername] = useState("gujiahao");
+  const [password, setPassword] = useState("123456");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -88,7 +88,7 @@ export function LoginPage() {
             <input
               autoComplete="current-password"
               onChange={(event) => setPassword(event.target.value)}
-              placeholder="demo123"
+              placeholder="123456"
               type="password"
               value={password}
             />

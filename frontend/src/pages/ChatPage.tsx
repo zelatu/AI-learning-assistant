@@ -47,26 +47,59 @@ export function ChatPage() {
     setMessages((current) => [...current, userMessage]);
 
     try {
-      const response = await apiClient.sendChat({
-        mode,
-        message: content,
-        conversation_id: conversationId,
-        stream: false
-      });
+      const response =
+        mode === "qa"
+          ? await apiClient.sendChat({
+              mode,
+              message: content,
+              conversation_id: conversationId,
+              stream: false
+            })
+          : mode === "react"
+            ? await apiClient.analyzeLearning({
+                question: content
+              })
+            : await apiClient.generatePlan({
+                goal: content,
+                duration_days: 7
+              });
 
-      setConversationId(response.conversation_id);
+      if ("conversation_id" in response) {
+        setConversationId(response.conversation_id);
+      }
+
       startTransition(() => {
         setMessages((current) => [
           ...current,
-          {
-            id: crypto.randomUUID(),
-            role: "assistant",
-            mode: response.mode,
-            content: response.answer,
-            citations: response.citations,
-            steps: response.steps,
-            createdAt: new Date().toISOString()
-          }
+          "conversation_id" in response
+            ? {
+                id: crypto.randomUUID(),
+                role: "assistant",
+                mode: response.mode,
+                content: response.answer,
+                citations: response.citations,
+                createdAt: new Date().toISOString()
+              }
+            : "steps" in response
+              ? {
+                  id: crypto.randomUUID(),
+                  role: "assistant",
+                  mode: response.mode,
+                  content: response.answer,
+                  steps: response.steps,
+                  createdAt: new Date().toISOString()
+                }
+              : {
+                  id: crypto.randomUUID(),
+                  role: "assistant",
+                  mode: "plan",
+                  content: response.summary,
+                  steps: response.items.map((item) => ({
+                    tool: `day_${item.day}`,
+                    observation: `${item.title}: ${item.tasks.join(" | ")}`
+                  })),
+                  createdAt: new Date().toISOString()
+                }
         ]);
       });
     } catch (sendError) {
@@ -87,7 +120,7 @@ export function ChatPage() {
       <div className="stats-grid">
         <StatCard label="Active mode" value={mode.toUpperCase()} detail="Switch between answer, analysis, and planning flows." />
         <StatCard label="Messages" value={String(messages.length)} detail="State lives locally for now and can move to persisted history later." />
-        <StatCard label="Transport" value={import.meta.env.VITE_API_MOCK === "false" ? "HTTP" : "Mock"} detail="The typed API client already targets the gateway contract." />
+        <StatCard label="Transport" value={import.meta.env.VITE_API_MOCK === "false" ? "HTTP" : "Mock"} detail="QA uses /api/chat, ReAct uses /api/analyze, and planning uses /api/plan." />
       </div>
 
       <div className="content-grid content-grid--chat">
@@ -112,7 +145,7 @@ export function ChatPage() {
               <span>Prompt</span>
               <textarea
                 onChange={(event) => setPrompt(event.target.value)}
-                placeholder="Ask about a concept, a backlog item, or a study plan."
+                placeholder="Ask a question, request an analysis, or describe a planning goal."
                 rows={4}
                 value={prompt}
               />
@@ -129,9 +162,9 @@ export function ChatPage() {
         <aside className="surface surface--padded">
           <h3>Implementation notes</h3>
           <ul className="feature-list">
-            <li>Response cards already understand citations and agent steps.</li>
-            <li>The service contract matches `/api/chat` from the design docs.</li>
-            <li>Streaming can slot into the same page once the gateway exposes SSE.</li>
+            <li>QA responses show citations from `/api/chat`.</li>
+            <li>ReAct responses surface tool steps from `/api/analyze`.</li>
+            <li>Plan mode converts `/api/plan` day items into readable step cards.</li>
           </ul>
         </aside>
       </div>

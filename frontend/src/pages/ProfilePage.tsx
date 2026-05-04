@@ -16,6 +16,7 @@ const emptyProfile: ProfileResponse = {
 export function ProfilePage() {
   const [profile, setProfile] = useState<ProfileResponse>(emptyProfile);
   const [isSaving, setIsSaving] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   usePageTitle("Profile");
@@ -33,6 +34,11 @@ export function ProfilePage() {
       .catch(() => {
         if (isMounted) {
           setProfile(emptyProfile);
+        }
+      })
+      .finally(() => {
+        if (isMounted) {
+          setIsLoading(false);
         }
       });
 
@@ -70,7 +76,7 @@ export function ProfilePage() {
       <div className="stats-grid">
         <StatCard label="Strengths" value={String(profile.strengths.length)} detail="Use these to tune suggestions and avoid redundant review." />
         <StatCard label="Weak topics" value={String(profile.weak_topics.length)} detail="These can become retrieval filters, plan constraints, or prompt hints." />
-        <StatCard label="Target" value={profile.target || "Unset"} detail="A concise goal helps planning and triage pages stay aligned." />
+        <StatCard label="Target" value={profile.target || "Unset"} detail={isLoading ? "Loading profile from the gateway." : "A concise goal helps planning and triage pages stay aligned."} />
       </div>
 
       <section className="surface surface--padded">

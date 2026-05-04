@@ -92,13 +92,19 @@
 
 ## Feature 4 - Frontend MVP
 
-- `TODO` Build application shell and route structure.
-- `TODO` Build login page and auth state handling.
-- `TODO` Build chat page with mode-aware result rendering.
-- `TODO` Build knowledge page with import and search forms.
-- `TODO` Build plan and profile pages.
-- `TODO` Verify frontend to gateway integration for core flows.
-- `TODO` Commit and push Feature 4.
+- `DONE` Build application shell and route structure.
+  - Verification: existing routed shell was preserved and aligned with authenticated `/chat`, `/plan`, `/knowledge`, and `/profile` flows without breaking the restored frontend structure.
+- `DONE` Build login page and auth state handling.
+  - Verification: login defaults now match the local gateway demo account, session storage remains intact, and frontend production build passed.
+- `DONE` Build chat page with mode-aware result rendering.
+  - Verification: chat page now routes `qa` to `/api/chat`, `react` to `/api/analyze`, and `plan` prompts to `/api/plan`, rendering citations or tool-step traces per mode; frontend production build passed.
+- `DONE` Build knowledge page with import and search forms.
+  - Verification: knowledge page now supports document import plus retrieval search against the current gateway contract, and frontend production build passed.
+- `DONE` Build plan and profile pages.
+  - Verification: plan page now renders `summary + items` from `/api/plan`, profile page loads and updates the real profile shape, and frontend production build passed.
+- `DONE` Verify frontend to gateway integration for core flows.
+  - Verification: on May 4, 2026, validated login, `/api/chat`, `/api/analyze`, `/api/plan`, `/api/knowledge/import`, `/api/knowledge/search`, `GET /api/profile`, and `PUT /api/profile` against the running local gateway using the same payload shapes now used by the frontend.
+- `IN_PROGRESS` Commit and push Feature 4.
 
 ## Feature 5 - Integration and Demo
 

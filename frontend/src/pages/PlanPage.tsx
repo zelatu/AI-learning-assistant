@@ -1,10 +1,9 @@
-import { startTransition, useEffect, useState } from "react";
+import { startTransition, useState } from "react";
 import { PageHeader } from "@/components/common/PageHeader";
 import { StatCard } from "@/components/common/StatCard";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { apiClient } from "@/services/api";
-import type { PlanItem, PlanListItem, PlanRequest, PlanResponse } from "@/types/api";
-import { formatTimestamp } from "@/utils/format";
+import type { PlanItem, PlanRequest, PlanResponse } from "@/types/api";
 
 const defaultRequest: PlanRequest = {
   goal: "Help me map a 7 day sprint toward the final project demo.",
@@ -14,32 +13,10 @@ const defaultRequest: PlanRequest = {
 export function PlanPage() {
   const [request, setRequest] = useState(defaultRequest);
   const [generatedPlan, setGeneratedPlan] = useState<PlanResponse | null>(null);
-  const [savedPlans, setSavedPlans] = useState<PlanListItem[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   usePageTitle("Plan");
-
-  useEffect(() => {
-    let isMounted = true;
-
-    apiClient
-      .listPlans()
-      .then((response) => {
-        if (isMounted) {
-          setSavedPlans(response.items);
-        }
-      })
-      .catch(() => {
-        if (isMounted) {
-          setSavedPlans([]);
-        }
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -67,7 +44,7 @@ export function PlanPage() {
       />
 
       <div className="stats-grid">
-        <StatCard label="Saved plans" value={String(savedPlans.length)} detail="Pulled from the typed `/api/plans` contract." />
+        <StatCard label="Plan items" value={String(generatedPlan?.items.length ?? 0)} detail="The plan response returns a summary plus day-by-day items." />
         <StatCard label="Sprint length" value={`${request.duration_days} days`} detail="The request shape mirrors the planner endpoint from the docs." />
         <StatCard label="State" value={generatedPlan ? "Generated" : "Draft"} detail="Current output stays local and can later be persisted by the backend." />
       </div>
@@ -114,7 +91,7 @@ export function PlanPage() {
           {generatedPlan ? (
             <div className="plan-list">
               <p className="surface__description">{generatedPlan.summary}</p>
-              {generatedPlan.plan.map((item) => (
+              {generatedPlan.items.map((item) => (
                 <PlanCard item={item} key={`${item.day}-${item.title}`} />
               ))}
             </div>
@@ -126,15 +103,12 @@ export function PlanPage() {
         </section>
 
         <section className="surface surface--padded">
-          <h3>Saved plan history</h3>
-          <div className="list-stack">
-            {savedPlans.map((plan) => (
-              <article className="list-card" key={plan.id}>
-                <strong>{plan.title}</strong>
-                <span>{formatTimestamp(plan.created_at)}</span>
-              </article>
-            ))}
-          </div>
+          <h3>How to use this page</h3>
+          <ul className="feature-list">
+            <li>Describe a concrete study or delivery goal in one sentence.</li>
+            <li>Choose a short sprint length so the plan stays actionable.</li>
+            <li>Use the generated day blocks as a working checklist for the next iteration.</li>
+          </ul>
         </section>
       </div>
     </section>
