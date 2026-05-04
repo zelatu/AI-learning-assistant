@@ -35,6 +35,8 @@ func (h *Handler) RegisterRoutes(router *gin.Engine) {
 		authGroup.GET("/me", middleware.RequireAuth(h.auth), h.me)
 
 		api.POST("/chat", middleware.RequireAuth(h.auth), h.chat)
+		api.POST("/analyze", middleware.RequireAuth(h.auth), h.analyze)
+		api.POST("/plan", middleware.RequireAuth(h.auth), h.plan)
 		api.GET("/profile", middleware.RequireAuth(h.auth), h.getProfile)
 		api.PUT("/profile", middleware.RequireAuth(h.auth), h.updateProfile)
 
@@ -143,6 +145,57 @@ func (h *Handler) chat(ctx *gin.Context) {
 	}
 
 	response.OK(ctx, chatResponse)
+}
+
+func (h *Handler) analyze(ctx *gin.Context) {
+	userID := middleware.MustUserID(ctx)
+
+	var req model.AnalyzeRequest
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		response.Error(ctx, http.StatusBadRequest, 4001, "invalid request body")
+		return
+	}
+
+	if req.Question == "" {
+		response.Error(ctx, http.StatusBadRequest, 4001, "question is required")
+		return
+	}
+
+	analyzeResponse, err := h.agent.AnalyzeLearning(ctx.Request.Context(), userID, req)
+	if err != nil {
+		response.Error(ctx, http.StatusBadGateway, 5004, "analyze failed")
+		return
+	}
+
+	response.OK(ctx, analyzeResponse)
+}
+
+func (h *Handler) plan(ctx *gin.Context) {
+	userID := middleware.MustUserID(ctx)
+
+	var req model.PlanRequest
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		response.Error(ctx, http.StatusBadRequest, 4001, "invalid request body")
+		return
+	}
+
+	if req.Goal == "" {
+		response.Error(ctx, http.StatusBadRequest, 4001, "goal is required")
+		return
+	}
+
+	planResponse, err := h.agent.GeneratePlan(ctx.Request.Context(), userID, req)
+	if err != nil {
+		if errors.Is(err, service.ErrInvalidPlan) {
+			response.Error(ctx, http.StatusBadRequest, 4001, "goal is required")
+			return
+		}
+
+		response.Error(ctx, http.StatusBadGateway, 5005, "plan generation failed")
+		return
+	}
+
+	response.OK(ctx, planResponse)
 }
 
 func (h *Handler) updateProfile(ctx *gin.Context) {

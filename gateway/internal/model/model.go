@@ -42,6 +42,37 @@ type ChatResponse struct {
 	Citations      []Citation `json:"citations"`
 }
 
+type AnalyzeRequest struct {
+	Question string `json:"question"`
+}
+
+type ToolStep struct {
+	Tool        string `json:"tool"`
+	Observation string `json:"observation"`
+}
+
+type AnalyzeResponse struct {
+	Mode   string     `json:"mode"`
+	Answer string     `json:"answer"`
+	Steps  []ToolStep `json:"steps"`
+}
+
+type PlanRequest struct {
+	Goal         string `json:"goal"`
+	DurationDays int32  `json:"duration_days"`
+}
+
+type PlanItem struct {
+	Day   int32    `json:"day"`
+	Title string   `json:"title"`
+	Tasks []string `json:"tasks"`
+}
+
+type PlanResponse struct {
+	Summary string     `json:"summary"`
+	Items   []PlanItem `json:"items"`
+}
+
 type ProfileResponse struct {
 	CurrentStage string   `json:"current_stage"`
 	Strengths    []string `json:"strengths"`

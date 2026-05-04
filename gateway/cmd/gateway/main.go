@@ -11,6 +11,7 @@ import (
 )
 
 func main() {
+	loadDotEnv()
 	cfg := config.Default()
 
 	authService, err := service.Default(cfg)

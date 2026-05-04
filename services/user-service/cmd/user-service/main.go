@@ -14,6 +14,7 @@ import (
 )
 
 func main() {
+	loadDotEnv()
 	cfg := config.Default()
 	repo := repository.NewInMemoryUserRepository()
 	userService := service.New(repo)

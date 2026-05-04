@@ -18,6 +18,8 @@ var (
 	ErrUserExists         = errors.New("user already exists")
 	ErrUserNotFound       = errors.New("user not found")
 	ErrInvalidChatMode    = errors.New("invalid chat mode")
+	ErrInvalidAnalyze     = errors.New("invalid analyze request")
+	ErrInvalidPlan        = errors.New("invalid plan request")
 )
 
 type Claims struct {

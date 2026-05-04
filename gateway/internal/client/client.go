@@ -37,6 +37,8 @@ type KnowledgeClient interface {
 
 type AgentClient interface {
 	Chat(ctx context.Context, userID string, req model.ChatRequest) (model.ChatResponse, error)
+	AnalyzeLearning(ctx context.Context, userID string, req model.AnalyzeRequest) (model.AnalyzeResponse, error)
+	GeneratePlan(ctx context.Context, userID string, req model.PlanRequest) (model.PlanResponse, error)
 	Close() error
 }
 
@@ -85,6 +87,55 @@ func (c *GRPCAgentClient) Chat(ctx context.Context, userID string, req model.Cha
 		Mode:           resp.GetMode(),
 		Answer:         resp.GetAnswer(),
 		Citations:      citations,
+	}, nil
+}
+
+func (c *GRPCAgentClient) AnalyzeLearning(ctx context.Context, userID string, req model.AnalyzeRequest) (model.AnalyzeResponse, error) {
+	resp, err := c.client.AnalyzeLearning(ctx, &agentv1.AnalyzeLearningRequest{
+		UserId:   userID,
+		Question: req.Question,
+	})
+	if err != nil {
+		return model.AnalyzeResponse{}, err
+	}
+
+	steps := make([]model.ToolStep, 0, len(resp.GetSteps()))
+	for _, step := range resp.GetSteps() {
+		steps = append(steps, model.ToolStep{
+			Tool:        step.GetTool(),
+			Observation: step.GetObservation(),
+		})
+	}
+
+	return model.AnalyzeResponse{
+		Mode:   resp.GetMode(),
+		Answer: resp.GetAnswer(),
+		Steps:  steps,
+	}, nil
+}
+
+func (c *GRPCAgentClient) GeneratePlan(ctx context.Context, userID string, req model.PlanRequest) (model.PlanResponse, error) {
+	resp, err := c.client.GeneratePlan(ctx, &agentv1.GeneratePlanRequest{
+		UserId:       userID,
+		Goal:         req.Goal,
+		DurationDays: req.DurationDays,
+	})
+	if err != nil {
+		return model.PlanResponse{}, err
+	}
+
+	items := make([]model.PlanItem, 0, len(resp.GetItems()))
+	for _, item := range resp.GetItems() {
+		items = append(items, model.PlanItem{
+			Day:   item.GetDay(),
+			Title: item.GetTitle(),
+			Tasks: append([]string(nil), item.GetTasks()...),
+		})
+	}
+
+	return model.PlanResponse{
+		Summary: resp.GetSummary(),
+		Items:   items,
 	}, nil
 }
 

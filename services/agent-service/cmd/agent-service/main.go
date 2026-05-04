@@ -11,10 +11,13 @@ import (
 	"github.com/gujiahao/ai-learning-assistant/services/agent-service/internal/handler"
 	"github.com/gujiahao/ai-learning-assistant/services/agent-service/internal/runtime"
 	"github.com/gujiahao/ai-learning-assistant/services/agent-service/internal/server"
+	"github.com/gujiahao/ai-learning-assistant/services/agent-service/internal/workflow/plan"
 	"github.com/gujiahao/ai-learning-assistant/services/agent-service/internal/workflow/qa"
+	"github.com/gujiahao/ai-learning-assistant/services/agent-service/internal/workflow/react"
 )
 
 func main() {
+	loadDotEnv()
 	cfg := config.Default()
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
@@ -30,8 +33,10 @@ func main() {
 		}
 	}()
 
-	workflow := qa.NewWorkflow(deps.KnowledgeClient, cfg.SearchTopK)
-	app := runtime.New(cfg, deps, workflow)
+	qaWorkflow := qa.NewWorkflow(deps.KnowledgeClient, cfg.SearchTopK)
+	reactWorkflow := react.NewWorkflow(deps.UserClient, deps.KnowledgeClient, cfg.SearchTopK)
+	planWorkflow := plan.NewWorkflow(deps.UserClient)
+	app := runtime.New(cfg, deps, qaWorkflow, reactWorkflow, planWorkflow)
 	agentHandler := handler.New(app)
 	grpcServer := server.New(cfg, agentHandler)
 

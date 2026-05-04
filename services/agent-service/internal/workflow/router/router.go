@@ -26,8 +26,10 @@ func (r *Router) Resolve(mode string) (string, error) {
 	switch normalized {
 	case qa.ChainName:
 		return qa.ChainName, nil
-	case plan.ChainName, react.ChainName:
-		return "", status.Errorf(codes.Unimplemented, "mode %q is not implemented in agent-service MVP", normalized)
+	case react.ChainName:
+		return react.ChainName, nil
+	case plan.ChainName:
+		return plan.ChainName, nil
 	default:
 		return "", status.Errorf(codes.InvalidArgument, "unsupported mode %q", mode)
 	}

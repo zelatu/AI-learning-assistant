@@ -31,3 +31,24 @@ func (s *AgentService) Chat(ctx context.Context, userID string, req model.ChatRe
 		Stream:         req.Stream,
 	})
 }
+
+func (s *AgentService) AnalyzeLearning(ctx context.Context, userID string, req model.AnalyzeRequest) (model.AnalyzeResponse, error) {
+	if strings.TrimSpace(req.Question) == "" {
+		return model.AnalyzeResponse{}, ErrInvalidAnalyze
+	}
+
+	return s.client.AnalyzeLearning(ctx, userID, model.AnalyzeRequest{
+		Question: strings.TrimSpace(req.Question),
+	})
+}
+
+func (s *AgentService) GeneratePlan(ctx context.Context, userID string, req model.PlanRequest) (model.PlanResponse, error) {
+	if strings.TrimSpace(req.Goal) == "" {
+		return model.PlanResponse{}, ErrInvalidPlan
+	}
+
+	return s.client.GeneratePlan(ctx, userID, model.PlanRequest{
+		Goal:         strings.TrimSpace(req.Goal),
+		DurationDays: req.DurationDays,
+	})
+}

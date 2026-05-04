@@ -74,18 +74,20 @@
 ## Feature 3 - Agent MVP
 
 - `DONE` Implement agent mode router.
-  - Verification: `agent-service` now resolves empty/`qa` mode to QA and returns unimplemented errors for `react` and `plan`.
+  - Verification: `agent-service` now resolves empty mode to `qa` and routes `qa`, `react`, and `plan` requests to their corresponding workflows.
 - `DONE` Implement QA workflow with citations.
   - Verification: `agent-service` now calls `knowledge-service.SearchKnowledge`, builds answer text, and returns citations through `AgentService.Chat`.
-- `TODO` Implement ReAct workflow with tool steps.
-- `TODO` Implement Plan workflow with structured day-based output.
+- `DONE` Implement ReAct workflow with tool steps.
+  - Verification: `agent-service` now implements `AnalyzeLearning` with `get_user_profile` and `search_knowledge` observations, gateway exposes `POST /api/analyze`, and local runtime verification returned `mode=react`, analysis text, and tool steps through the full gateway -> agent-service -> downstream gRPC chain.
+- `DONE` Implement Plan workflow with structured day-based output.
+  - Verification: `agent-service` now serves `GeneratePlan`, gateway exposes authenticated `POST /api/plan`, and local runtime verification returned a 5-day structured plan with summary and day/task items.
 - `DONE` Persist chat history through `user-service`.
   - Verification: `agent-service` now attempts `SaveChatHistory` through `user-service` when the user client is available and persistence is enabled.
 - `DONE` Expose gateway chat, analyze, and plan APIs.
-  - Verification: gateway now exposes authenticated `POST /api/chat` and forwards requests to `agent-service` over gRPC; analyze/plan APIs are still pending.
-- `IN_PROGRESS` Verify QA, ReAct, and Plan end to end.
-  - Verification: verified `qa` end to end through `/api/chat`; `react` and `plan` are still not implemented, so this broader verification remains in progress.
-- `TODO` Commit and push Feature 3.
+  - Verification: gateway now exposes authenticated `POST /api/chat`, `POST /api/analyze`, and `POST /api/plan`, and forwards them to `agent-service` over gRPC.
+- `DONE` Verify QA, ReAct, and Plan end to end.
+  - Verification: verified `qa` end to end through `/api/chat`; verified `react` end to end through `/api/analyze`; verified `plan` end to end through `/api/plan` using freshly registered local users and stable local service launches on May 4, 2026.
+- `IN_PROGRESS` Commit and push Feature 3.
 
 ## Feature 4 - Frontend MVP
 
@@ -100,7 +102,10 @@
 ## Feature 5 - Integration and Demo
 
 - `TODO` Create Docker Compose baseline for local development.
-- `TODO` Add env examples and startup notes.
+- `DONE` Add env examples and startup notes.
+  - Verification: added root `.env.example` with DashScope, service address, and gateway startup variables for local development.
+- `DONE` Wire local `.env` loading for Go services and store DashScope API key in ignored local config.
+  - Verification: gateway, user-service, knowledge-service, and agent-service now auto-load the nearest root `.env`; local `.env` stores the provided DashScope key and `go build ./...` passed in all four Go modules.
 - `TODO` Prepare demo seed data and fixed evaluation questions.
 - `TODO` Run end-to-end verification across the full stack.
 - `TODO` Update docs if implementation diverges from design.

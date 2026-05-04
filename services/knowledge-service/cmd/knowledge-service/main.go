@@ -17,6 +17,7 @@ import (
 )
 
 func main() {
+	loadDotEnv()
 	cfg := config.Default()
 	baseRepo := repository.NewInMemoryKnowledgeRepository()
 	var repo repository.KnowledgeRepository = baseRepo
