@@ -123,3 +123,14 @@
   - Verification: `README.md` now reflects the current real startup flow, browser proxy/CORS support, compose usage, and the actual `/api/chat`, `/api/analyze`, `/api/plan`, knowledge, and profile verification steps.
 - `DONE` Commit and push Feature 5.
   - Verification: committed as `a6e4e80 feat: add local integration and demo baseline` and pushed to `origin/master`.
+
+## Enhancement Track - Production Polish
+
+- `DONE` 重构前端界面为中文体验，并升级为更完整的对话式产品外观。
+  - Verification: frontend pages, layout, sidebar, login, chat, knowledge, plan, profile, and mock strings were rebuilt into a Chinese ChatGPT-like product shell; `npm run build` passed in `frontend`.
+- `DONE` Integrate real `qwen3.6-plus` inference into `agent-service` with safe fallback behavior.
+  - Verification: `agent-service` now reads `LLM_PROVIDER / LLM_BASE_URL / LLM_API_KEY / LLM_MODEL`, calls the DashScope compatible chat completions API, and falls back to template generation when LLM output is unavailable. On May 4, 2026, verified live `/api/chat`, `/api/analyze`, and `/api/plan` responses with non-template LLM-generated output.
+- `TODO` Persist `user-service` data with MySQL-backed repository instead of in-memory storage.
+- `TODO` Deepen `knowledge-service` persistence so metadata and retrieval paths align with MySQL + Qdrant design.
+- `TODO` Expand `docker compose` from dependency-only to full business-service orchestration.
+- `TODO` Introduce real `eino` workflow integration for agent orchestration.

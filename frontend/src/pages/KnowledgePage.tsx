@@ -7,13 +7,13 @@ import type { KnowledgeDocument, KnowledgeSearchResult } from "@/types/api";
 import { joinTags, splitTags } from "@/utils/format";
 
 export function KnowledgePage() {
-  const [query, setQuery] = useState("grpc service boundaries");
+  const [query, setQuery] = useState("gRPC 服务边界应该如何划分");
   const [topK, setTopK] = useState(5);
-  const [title, setTitle] = useState("RAG MVP checklist");
+  const [title, setTitle] = useState("RAG MVP 检查清单");
   const [sourceType, setSourceType] = useState("markdown");
-  const [content, setContent] = useState("# gRPC and RAG\n\nPrefer RAG for visible demo value, then harden the gRPC chain.");
+  const [content, setContent] = useState("# gRPC 与 RAG\n\n优先把 RAG 的展示价值跑通，再补强 gRPC 调用链路与稳定性。");
   const [originPath, setOriginPath] = useState("docs/rag-mvp-checklist.md");
-  const [tagsInput, setTagsInput] = useState("rag, grpc, demo");
+  const [tagsInput, setTagsInput] = useState("rag，grpc，demo");
   const [documents, setDocuments] = useState<KnowledgeDocument[]>([]);
   const [results, setResults] = useState<KnowledgeSearchResult[]>([]);
   const [isImporting, setIsImporting] = useState(false);
@@ -21,7 +21,7 @@ export function KnowledgePage() {
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  usePageTitle("Knowledge");
+  usePageTitle("知识库");
 
   useEffect(() => {
     let isMounted = true;
@@ -59,7 +59,7 @@ export function KnowledgePage() {
         setResults(response.chunks);
       });
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "Unable to search knowledge.");
+      setError(submitError instanceof Error ? submitError.message : "检索失败，请稍后再试。");
     } finally {
       setIsSearching(false);
     }
@@ -82,9 +82,9 @@ export function KnowledgePage() {
 
       const documentsResponse = await apiClient.listDocuments();
       setDocuments(documentsResponse.items);
-      setFeedback(`Imported document ${response.document_id}.`);
+      setFeedback(`文档已导入，编号 ${response.document_id}。`);
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "Unable to import knowledge.");
+      setError(submitError instanceof Error ? submitError.message : "导入失败，请检查内容后重试。");
     } finally {
       setIsImporting(false);
     }
@@ -93,59 +93,59 @@ export function KnowledgePage() {
   return (
     <section className="page-stack">
       <PageHeader
-        eyebrow="Knowledge retrieval"
-        title="Inspect what the assistant can cite"
-        description="Use this workspace to test document ingestion output, retrieval quality, and future filters."
+        eyebrow="RAG 工作台"
+        title="把资料真正喂给系统，并直接观察检索效果"
+        description="这里用于导入文档、查看索引结果和测试召回质量，是知识库链路最适合演示与排查的页面。"
       />
 
       <div className="stats-grid">
-        <StatCard label="Indexed docs" value={String(documents.length)} detail="Document inventory can later come from import and sync jobs." />
-        <StatCard label="Top K" value={String(topK)} detail="Search depth is already wired into the request payload." />
-        <StatCard label="Search mode" value="Direct" detail="Useful for retrieval debugging before responses are stitched into chat." />
+        <StatCard label="已入库文档" value={String(documents.length)} detail="后续可以继续扩展为批量导入、同步任务和状态追踪。" />
+        <StatCard label="召回数量" value={String(topK)} detail="当前已接入 Top K 参数，可直接观察召回深度变化。" />
+        <StatCard label="检索模式" value="直接调试" detail="适合在对话拼装答案之前，先单独验证 RAG 质量。" />
       </div>
 
       <div className="content-grid">
         <section className="surface surface--padded">
-          <h3>Import document</h3>
+          <h3>导入文档</h3>
           <form className="form-grid" onSubmit={handleImport}>
             <label className="field">
-              <span>Title</span>
+              <span>文档标题</span>
               <input onChange={(event) => setTitle(event.target.value)} type="text" value={title} />
             </label>
 
             <label className="field">
-              <span>Source type</span>
+              <span>来源类型</span>
               <input onChange={(event) => setSourceType(event.target.value)} type="text" value={sourceType} />
             </label>
 
             <label className="field">
-              <span>Origin path</span>
+              <span>原始路径</span>
               <input onChange={(event) => setOriginPath(event.target.value)} type="text" value={originPath} />
             </label>
 
             <label className="field">
-              <span>Tags</span>
+              <span>标签</span>
               <input onChange={(event) => setTagsInput(event.target.value)} type="text" value={tagsInput} />
             </label>
 
             <label className="field">
-              <span>Content</span>
+              <span>正文内容</span>
               <textarea onChange={(event) => setContent(event.target.value)} rows={8} value={content} />
             </label>
 
             {feedback ? <p className="form-success">{feedback}</p> : null}
 
             <button className="button" disabled={isImporting} type="submit">
-              {isImporting ? "Importing..." : "Import document"}
+              {isImporting ? "导入中..." : "导入到知识库"}
             </button>
           </form>
         </section>
 
         <section className="surface surface--padded">
-          <h3>Run retrieval</h3>
+          <h3>执行检索</h3>
           <form className="form-grid" onSubmit={handleSubmit}>
             <label className="field">
-              <span>Query</span>
+              <span>检索问题</span>
               <input onChange={(event) => setQuery(event.target.value)} type="text" value={query} />
             </label>
 
@@ -162,13 +162,13 @@ export function KnowledgePage() {
             {error ? <p className="form-error">{error}</p> : null}
 
             <button className="button" disabled={isSearching} type="submit">
-              {isSearching ? "Searching..." : "Run search"}
+              {isSearching ? "检索中..." : "开始检索"}
             </button>
           </form>
         </section>
 
         <section className="surface surface--padded">
-          <h3>Search results</h3>
+          <h3>检索结果</h3>
           <div className="list-stack">
             {results.length ? (
               results.map((item) => (
@@ -183,14 +183,14 @@ export function KnowledgePage() {
               ))
             ) : (
               <p className="surface__description">
-                Search results will appear here with score, source path, and chunk content.
+                这里会展示召回分数、来源路径和分块正文，便于你判断知识库是否真正命中。
               </p>
             )}
           </div>
         </section>
 
         <section className="surface surface--padded">
-          <h3>Document catalog</h3>
+          <h3>文档目录</h3>
           <div className="list-stack">
             {documents.map((document) => (
               <article className="list-card" key={document.document_id}>

@@ -20,26 +20,26 @@ import type {
 } from "@/types/api";
 
 const defaultProfile: ProfileResponse = {
-  current_stage: "final-project-prep",
-  strengths: ["React", "Go", "delivery"],
-  weak_topics: ["grpc", "service boundaries", "rag evaluation"],
-  target: "Ship a confident final project demo with clear system design."
+  current_stage: "训练营项目冲刺期",
+  strengths: ["React", "Go", "推进执行力"],
+  weak_topics: ["gRPC", "服务边界", "RAG 效果评估"],
+  target: "做出一个结构清晰、链路可讲、可以现场演示的 AI 学习助手。"
 };
 
 const documents: KnowledgeDocument[] = [
   {
     document_id: "doc_001",
-    title: "Architecture notes",
+    title: "系统架构笔记",
     source_type: "markdown"
   },
   {
     document_id: "doc_002",
-    title: "gRPC practice guide",
+    title: "gRPC 实践指南",
     source_type: "markdown"
   },
   {
     document_id: "doc_003",
-    title: "Prompt patterns",
+    title: "Prompt 模式整理",
     source_type: "markdown"
   }
 ] satisfies KnowledgeDocumentsResponse["items"];
@@ -63,7 +63,7 @@ export const mockApiClient: ApiClient = {
       user: {
         id: "u_demo",
         username: input.username,
-        nickname: input.username === "demo" ? "Demo Learner" : input.username
+        nickname: input.username === "demo" ? "演示学习者" : input.username
       }
     };
   },
@@ -73,7 +73,7 @@ export const mockApiClient: ApiClient = {
     return {
       id: "u_demo",
       username: "demo",
-      nickname: "Demo Learner"
+      nickname: "演示学习者"
     };
   },
 
@@ -83,11 +83,11 @@ export const mockApiClient: ApiClient = {
     const responseByMode: Record<"qa", Omit<ChatResponse, "conversation_id" | "mode">> = {
       qa: {
         answer:
-          "A QA response can stitch together retrieved notes, concise reasoning, and source snippets for quick course support.",
+          "这是一个用于演示的问答结果。真实链路接通后，这里会融合知识检索、推理结果和引用片段，形成更贴近学习场景的回答。",
         citations: [
           {
-            documentTitle: "Architecture notes",
-            snippet: "Frontend talks to the gateway over HTTP while internal services favor gRPC.",
+            documentTitle: "系统架构笔记",
+            snippet: "前端通过 HTTP 访问 gateway，内部服务之间优先使用 gRPC 做高内聚调用。",
             originPath: "docs/architecture.md"
           }
         ]
@@ -107,15 +107,15 @@ export const mockApiClient: ApiClient = {
     return {
       mode: "react",
       answer:
-        "A ReAct response can expose intermediate tool observations before it gives a final recommendation.",
+        "这是一个用于演示的分析结果。真实链路下，系统会先读取用户画像、检索知识库，再把关键观察整合成建议。",
       steps: [
         {
           tool: "get_user_profile",
-          observation: `Loaded learner target: ${profileState.target}`
+          observation: `已加载学习目标：${profileState.target}`
         },
         {
           tool: "search_knowledge",
-          observation: `Searched indexed material for: "${input.question}"`
+          observation: `已围绕问题“${input.question}”检索知识资料`
         }
       ]
     };
@@ -125,19 +125,19 @@ export const mockApiClient: ApiClient = {
     await wait(280);
 
     return {
-      summary: `A ${input.duration_days}-day sprint shaped around "${input.goal}".`,
+      summary: `下面是一份围绕“${input.goal}”生成的 ${input.duration_days} 天执行计划。`,
       items: Array.from({ length: input.duration_days }, (_, index) => ({
         day: index + 1,
         title:
           index === 0
-            ? "Set scope and success criteria"
+            ? "定义范围与验收标准"
             : index === input.duration_days - 1
-              ? "Dry run the demo and polish rough edges"
-              : `Focus block ${index + 1}`,
+              ? "彩排演示并补齐细节"
+              : `推进阶段 ${index + 1}`,
         tasks: [
-          "Review one core concept connected to the project.",
-          "Translate the concept into one shippable implementation step.",
-          "Capture what still feels fuzzy before moving on."
+          "先确认当天最关键的一个产出目标。",
+          "把目标转成可以提交和验证的一步实现。",
+          "记录当天仍然模糊的问题，留给下一轮继续解决。"
         ]
       }))
     };
@@ -168,7 +168,7 @@ export const mockApiClient: ApiClient = {
         chunk_id: `chunk_${index + 1}`,
         document_id: `doc_${index + 1}`,
         document_title: documentsState[index % documentsState.length].title,
-        content: `Relevant chunk ${index + 1} for "${input.query}" with enough room to inspect ranking quality and source context.`,
+        content: `这是与“${input.query}”相关的第 ${index + 1} 段召回内容，便于你检查排序分数、命中上下文以及来源是否合理。`,
         score: Number((0.94 - index * 0.07).toFixed(2)),
         origin_path: `docs/reference-${index + 1}.md`
       }))

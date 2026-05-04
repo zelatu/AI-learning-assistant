@@ -6,7 +6,7 @@ import { apiClient } from "@/services/api";
 import type { PlanItem, PlanRequest, PlanResponse } from "@/types/api";
 
 const defaultRequest: PlanRequest = {
-  goal: "Help me map a 7 day sprint toward the final project demo.",
+  goal: "帮我把训练营加分项目拆成一个 7 天内可落地、可演示的冲刺计划。",
   duration_days: 7
 };
 
@@ -16,7 +16,7 @@ export function PlanPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  usePageTitle("Plan");
+  usePageTitle("学习规划");
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -29,7 +29,7 @@ export function PlanPage() {
         setGeneratedPlan(response);
       });
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "Unable to generate plan.");
+      setError(submitError instanceof Error ? submitError.message : "生成计划失败，请稍后再试。");
     } finally {
       setIsSubmitting(false);
     }
@@ -38,22 +38,22 @@ export function PlanPage() {
   return (
     <section className="page-stack">
       <PageHeader
-        eyebrow="Planning"
-        title="Shape study goals into a runnable sprint"
-        description="This page is ready for both lightweight plan generation and future execution traces."
+        eyebrow="计划生成"
+        title="把模糊目标，整理成可执行的学习冲刺"
+        description="输入一个阶段目标和时长，系统会把任务拆成按天推进的计划，方便你直接照着做，也方便对外演示。"
       />
 
       <div className="stats-grid">
-        <StatCard label="Plan items" value={String(generatedPlan?.items.length ?? 0)} detail="The plan response returns a summary plus day-by-day items." />
-        <StatCard label="Sprint length" value={`${request.duration_days} days`} detail="The request shape mirrors the planner endpoint from the docs." />
-        <StatCard label="State" value={generatedPlan ? "Generated" : "Draft"} detail="Current output stays local and can later be persisted by the backend." />
+        <StatCard label="计划天数" value={String(generatedPlan?.items.length ?? 0)} detail="输出会包含摘要和逐天任务列表。" />
+        <StatCard label="冲刺时长" value={`${request.duration_days} 天`} detail="当前请求结构已与后端规划接口保持一致。" />
+        <StatCard label="当前状态" value={generatedPlan ? "已生成" : "待生成"} detail="后续可以继续把计划保存到数据库或任务流里。" />
       </div>
 
       <div className="content-grid">
         <section className="surface surface--padded">
           <form className="form-grid" onSubmit={handleSubmit}>
             <label className="field">
-              <span>Goal</span>
+              <span>目标描述</span>
               <textarea
                 onChange={(event) =>
                   setRequest((current) => ({ ...current, goal: event.target.value }))
@@ -64,7 +64,7 @@ export function PlanPage() {
             </label>
 
             <label className="field">
-              <span>Duration (days)</span>
+              <span>计划天数</span>
               <input
                 min={1}
                 onChange={(event) =>
@@ -81,13 +81,13 @@ export function PlanPage() {
             {error ? <p className="form-error">{error}</p> : null}
 
             <button className="button" disabled={isSubmitting} type="submit">
-              {isSubmitting ? "Generating..." : "Generate plan"}
+              {isSubmitting ? "生成中..." : "生成学习计划"}
             </button>
           </form>
         </section>
 
         <section className="surface surface--padded">
-          <h3>Latest generated outline</h3>
+          <h3>最新计划结果</h3>
           {generatedPlan ? (
             <div className="plan-list">
               <p className="surface__description">{generatedPlan.summary}</p>
@@ -97,17 +97,17 @@ export function PlanPage() {
             </div>
           ) : (
             <p className="surface__description">
-              Generate a plan to preview how this page will render day-by-day steps.
+              生成后，这里会按天展示计划内容，适合直接拿去执行或继续改写。
             </p>
           )}
         </section>
 
         <section className="surface surface--padded">
-          <h3>How to use this page</h3>
+          <h3>使用建议</h3>
           <ul className="feature-list">
-            <li>Describe a concrete study or delivery goal in one sentence.</li>
-            <li>Choose a short sprint length so the plan stays actionable.</li>
-            <li>Use the generated day blocks as a working checklist for the next iteration.</li>
+            <li>目标越具体，生成结果越容易落地。</li>
+            <li>建议用 5 到 7 天的小冲刺，便于持续推进。</li>
+            <li>可以把生成出的每日任务直接转成你自己的开发清单。</li>
           </ul>
         </section>
       </div>
@@ -118,7 +118,7 @@ export function PlanPage() {
 function PlanCard({ item }: { item: PlanItem }) {
   return (
     <article className="plan-card">
-      <div className="plan-card__day">Day {item.day}</div>
+      <div className="plan-card__day">第 {item.day} 天</div>
       <div>
         <h4>{item.title}</h4>
         <ul className="feature-list">

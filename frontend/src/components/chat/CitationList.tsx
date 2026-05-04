@@ -11,7 +11,7 @@ export function CitationList({ citations }: CitationListProps) {
 
   return (
     <div className="citation-list">
-      <p className="bubble__meta-label">Citations</p>
+      <p className="bubble__meta-label">引用资料</p>
       <ul>
         {citations.map((citation) => (
           <li key={`${citation.documentTitle}-${citation.originPath}`}>

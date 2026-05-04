@@ -19,7 +19,7 @@ export function ProfilePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  usePageTitle("Profile");
+  usePageTitle("学习画像");
 
   useEffect(() => {
     let isMounted = true;
@@ -55,10 +55,10 @@ export function ProfilePage() {
     try {
       const response = await apiClient.updateProfile(profile);
       setProfile(response);
-      setFeedback("Profile saved.");
+      setFeedback("学习画像已保存。");
     } catch (submitError) {
       setFeedback(
-        submitError instanceof Error ? submitError.message : "Unable to save profile right now."
+        submitError instanceof Error ? submitError.message : "当前无法保存学习画像，请稍后再试。"
       );
     } finally {
       setIsSaving(false);
@@ -68,21 +68,21 @@ export function ProfilePage() {
   return (
     <section className="page-stack">
       <PageHeader
-        eyebrow="Learner profile"
-        title="Keep the assistant grounded in the learner"
-        description="The profile contract is typed end-to-end so backend work can plug in without reshaping the UI."
+        eyebrow="用户画像"
+        title="让系统真正理解当前学习者是谁"
+        description="学习画像决定了后续分析和规划是否贴近真实情况。你可以在这里维护当前阶段、优势、薄弱点和短期目标。"
       />
 
       <div className="stats-grid">
-        <StatCard label="Strengths" value={String(profile.strengths.length)} detail="Use these to tune suggestions and avoid redundant review." />
-        <StatCard label="Weak topics" value={String(profile.weak_topics.length)} detail="These can become retrieval filters, plan constraints, or prompt hints." />
-        <StatCard label="Target" value={profile.target || "Unset"} detail={isLoading ? "Loading profile from the gateway." : "A concise goal helps planning and triage pages stay aligned."} />
+        <StatCard label="优势项" value={String(profile.strengths.length)} detail="这些信息可以帮助系统减少重复性建议。" />
+        <StatCard label="薄弱点" value={String(profile.weak_topics.length)} detail="后续可进一步作为检索过滤、计划约束或提示条件。" />
+        <StatCard label="阶段目标" value={profile.target || "未设置"} detail={isLoading ? "正在从网关加载画像信息。" : "目标越清晰，规划和分析结果越稳定。"} />
       </div>
 
       <section className="surface surface--padded">
         <form className="form-grid" onSubmit={handleSubmit}>
           <label className="field">
-            <span>Current stage</span>
+            <span>当前阶段</span>
             <input
               onChange={(event) =>
                 setProfile((current) => ({ ...current, current_stage: event.target.value }))
@@ -93,7 +93,7 @@ export function ProfilePage() {
           </label>
 
           <label className="field">
-            <span>Strengths</span>
+            <span>优势能力</span>
             <input
               onChange={(event) =>
                 setProfile((current) => ({
@@ -107,7 +107,7 @@ export function ProfilePage() {
           </label>
 
           <label className="field">
-            <span>Weak topics</span>
+            <span>薄弱知识点</span>
             <input
               onChange={(event) =>
                 setProfile((current) => ({
@@ -121,7 +121,7 @@ export function ProfilePage() {
           </label>
 
           <label className="field">
-            <span>Target</span>
+            <span>短期目标</span>
             <textarea
               onChange={(event) =>
                 setProfile((current) => ({ ...current, target: event.target.value }))
@@ -134,7 +134,7 @@ export function ProfilePage() {
           {feedback ? <p className="form-success">{feedback}</p> : null}
 
           <button className="button" disabled={isSaving} type="submit">
-            {isSaving ? "Saving..." : "Save profile"}
+            {isSaving ? "保存中..." : "保存画像"}
           </button>
         </form>
       </section>
