@@ -121,4 +121,5 @@
   - Verification: on May 4, 2026, validated `healthz`, login, `/api/chat`, `/api/analyze`, `/api/plan`, `/api/knowledge/import`, `/api/knowledge/search`, `GET /api/profile`, and `PUT /api/profile` against the live full stack (`user-service`, `knowledge-service`, `agent-service`, `gateway`).
 - `DONE` Update docs if implementation diverges from design.
   - Verification: `README.md` now reflects the current real startup flow, browser proxy/CORS support, compose usage, and the actual `/api/chat`, `/api/analyze`, `/api/plan`, knowledge, and profile verification steps.
-- `IN_PROGRESS` Commit and push Feature 5.
+- `DONE` Commit and push Feature 5.
+  - Verification: committed as `a6e4e80 feat: add local integration and demo baseline` and pushed to `origin/master`.
