@@ -79,65 +79,93 @@ export function ProfilePage() {
         <StatCard label="阶段目标" value={profile.target || "未设置"} detail={isLoading ? "正在从网关加载画像信息。" : "目标越清晰，规划和分析结果越稳定。"} />
       </div>
 
-      <section className="surface surface--padded">
-        <form className="form-grid" onSubmit={handleSubmit}>
-          <label className="field">
-            <span>当前阶段</span>
-            <input
-              onChange={(event) =>
-                setProfile((current) => ({ ...current, current_stage: event.target.value }))
-              }
-              type="text"
-              value={profile.current_stage}
-            />
-          </label>
+      <div className="profile-layout">
+        <section className="surface surface--padded">
+          <h3>编辑学习画像</h3>
+          <form className="form-grid" onSubmit={handleSubmit}>
+            <label className="field">
+              <span>当前阶段</span>
+              <input
+                onChange={(event) =>
+                  setProfile((current) => ({ ...current, current_stage: event.target.value }))
+                }
+                type="text"
+                value={profile.current_stage}
+              />
+            </label>
 
-          <label className="field">
-            <span>优势能力</span>
-            <input
-              onChange={(event) =>
-                setProfile((current) => ({
-                  ...current,
-                  strengths: splitTags(event.target.value)
-                }))
-              }
-              type="text"
-              value={joinTags(profile.strengths)}
-            />
-          </label>
+            <label className="field">
+              <span>优势能力</span>
+              <input
+                onChange={(event) =>
+                  setProfile((current) => ({
+                    ...current,
+                    strengths: splitTags(event.target.value)
+                  }))
+                }
+                type="text"
+                value={joinTags(profile.strengths)}
+              />
+            </label>
 
-          <label className="field">
-            <span>薄弱知识点</span>
-            <input
-              onChange={(event) =>
-                setProfile((current) => ({
-                  ...current,
-                  weak_topics: splitTags(event.target.value)
-                }))
-              }
-              type="text"
-              value={joinTags(profile.weak_topics)}
-            />
-          </label>
+            <label className="field">
+              <span>薄弱知识点</span>
+              <input
+                onChange={(event) =>
+                  setProfile((current) => ({
+                    ...current,
+                    weak_topics: splitTags(event.target.value)
+                  }))
+                }
+                type="text"
+                value={joinTags(profile.weak_topics)}
+              />
+            </label>
 
-          <label className="field">
-            <span>短期目标</span>
-            <textarea
-              onChange={(event) =>
-                setProfile((current) => ({ ...current, target: event.target.value }))
-              }
-              rows={4}
-              value={profile.target}
-            />
-          </label>
+            <label className="field">
+              <span>短期目标</span>
+              <textarea
+                onChange={(event) =>
+                  setProfile((current) => ({ ...current, target: event.target.value }))
+                }
+                rows={4}
+                value={profile.target}
+              />
+            </label>
 
-          {feedback ? <p className="form-success">{feedback}</p> : null}
+            {feedback ? <p className="form-success">{feedback}</p> : null}
 
-          <button className="button" disabled={isSaving} type="submit">
-            {isSaving ? "保存中..." : "保存画像"}
-          </button>
-        </form>
-      </section>
+            <button className="button" disabled={isSaving} type="submit">
+              {isSaving ? "保存中..." : "保存画像"}
+            </button>
+          </form>
+        </section>
+
+        <aside className="profile-sidepanel">
+          <section className="surface surface--padded">
+            <h3>系统如何使用这些信息</h3>
+            <ul className="feature-list">
+              <li>优势能力会影响建议难度和默认假设。</li>
+              <li>薄弱点会影响分析重点和计划安排。</li>
+              <li>短期目标会直接影响规划与优先级判断。</li>
+            </ul>
+          </section>
+
+          <section className="surface surface--padded">
+            <h3>当前画像摘要</h3>
+            <div className="list-stack">
+              <article className="list-card">
+                <strong>当前阶段</strong>
+                <p>{profile.current_stage || "尚未填写当前阶段。"}</p>
+              </article>
+              <article className="list-card">
+                <strong>短期目标</strong>
+                <p>{profile.target || "尚未填写短期目标。"}</p>
+              </article>
+            </div>
+          </section>
+        </aside>
+      </div>
     </section>
   );
 }

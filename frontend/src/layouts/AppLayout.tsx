@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { SidebarNav } from "@/components/navigation/SidebarNav";
+import { TopBar } from "@/components/navigation/TopBar";
 import { useSession } from "@/hooks/useSession";
 
 export function AppLayout() {
@@ -14,6 +15,7 @@ export function AppLayout() {
       <SidebarNav user={session.user} onLogout={clearSession} />
       <main className="shell__content">
         <div className="shell__content-inner">
+          <TopBar user={session.user} />
           <Outlet />
         </div>
       </main>

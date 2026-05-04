@@ -5,6 +5,11 @@ import { cn } from "@/utils/cn";
 
 const navigationItems: NavigationItem[] = [
   {
+    to: "/dashboard",
+    label: "工作台",
+    description: "查看当前目标、今日动作和最近系统建议。"
+  },
+  {
     to: "/chat",
     label: "智能对话",
     description: "提问、分析、生成计划，并查看引用和过程。"
@@ -38,14 +43,14 @@ export function SidebarNav({ user, onLogout }: SidebarNavProps) {
         <div className="sidebar__brand-mark">AI</div>
         <div>
           <p className="sidebar__eyebrow">训练营加分项目</p>
-          <h1>AI 学习助手</h1>
+          <h1>知行 AI 学习助手</h1>
         </div>
       </div>
 
       <div className="sidebar__panel">
         <p className="sidebar__section-label">工作台概览</p>
         <p className="sidebar__summary">
-          一个面向学习场景的 AI 工作区，串起身份认证、问答、规划、RAG 检索与学习画像。
+          一个面向学习场景的 AI 工作区，串起目标推进、问答协作、规划生成、RAG 检索与学习画像。
         </p>
       </div>
 

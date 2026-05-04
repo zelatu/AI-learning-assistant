@@ -130,6 +130,18 @@
   - Verification: frontend pages, layout, sidebar, login, chat, knowledge, plan, profile, and mock strings were rebuilt into a Chinese ChatGPT-like product shell; `npm run build` passed in `frontend`.
 - `DONE` Integrate real `qwen3.6-plus` inference into `agent-service` with safe fallback behavior.
   - Verification: `agent-service` now reads `LLM_PROVIDER / LLM_BASE_URL / LLM_API_KEY / LLM_MODEL`, calls the DashScope compatible chat completions API, and falls back to template generation when LLM output is unavailable. On May 4, 2026, verified live `/api/chat`, `/api/analyze`, and `/api/plan` responses with non-template LLM-generated output.
+- `DONE` 重构前端第一期为正式产品化结构，交付新工作台、全局壳层和三栏智能对话页。
+  - Verification: completed the formal product shell with dashboard, top bar, chat product layout, knowledge layout, plan layout, and profile layout; `npm run build` passed in `frontend`.
+- `DONE` 重构前端第一期任务 1：重建全局 AppShell、导航与顶部栏。
+  - Verification: added new top bar, dashboard route entry, and upgraded product navigation structure without changing backend contracts.
+- `DONE` 重构前端第一期任务 2：新增正式工作台首页。
+  - Verification: added `DashboardPage` as the new default landing page with goal, action, recent module, and quick-entry product sections.
+- `DONE` 重构前端第一期任务 3：重做智能对话页为三栏结构。
+  - Verification: chat page now uses left conversation rail, center chat canvas, and right context panel with mode hints, citations, and process cards.
+- `DONE` 重构前端第一期任务 4：统一第一期视觉 token、基础状态与响应式样式。
+  - Verification: rebuilt the frontend token system, dashboard layout, knowledge layout, plan layout, profile layout, and responsive breakpoints into a cohesive product shell.
+- `DONE` 重构前端第一期任务 5：完成构建验证并同步 TODO 状态。
+  - Verification: `npm run build` passed in `frontend` after the productized shell, dashboard, and multi-column page refactors were completed.
 - `TODO` Persist `user-service` data with MySQL-backed repository instead of in-memory storage.
 - `TODO` Deepen `knowledge-service` persistence so metadata and retrieval paths align with MySQL + Qdrant design.
 - `TODO` Expand `docker compose` from dependency-only to full business-service orchestration.

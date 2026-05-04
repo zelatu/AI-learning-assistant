@@ -49,8 +49,9 @@ export function PlanPage() {
         <StatCard label="当前状态" value={generatedPlan ? "已生成" : "待生成"} detail="后续可以继续把计划保存到数据库或任务流里。" />
       </div>
 
-      <div className="content-grid">
-        <section className="surface surface--padded">
+      <div className="plan-layout">
+        <section className="surface surface--padded plan-summary">
+          <h3>计划输入</h3>
           <form className="form-grid" onSubmit={handleSubmit}>
             <label className="field">
               <span>目标描述</span>
@@ -87,7 +88,7 @@ export function PlanPage() {
         </section>
 
         <section className="surface surface--padded">
-          <h3>最新计划结果</h3>
+          <h3>计划时间轴</h3>
           {generatedPlan ? (
             <div className="plan-list">
               <p className="surface__description">{generatedPlan.summary}</p>
@@ -102,14 +103,30 @@ export function PlanPage() {
           )}
         </section>
 
-        <section className="surface surface--padded">
-          <h3>使用建议</h3>
-          <ul className="feature-list">
-            <li>目标越具体，生成结果越容易落地。</li>
-            <li>建议用 5 到 7 天的小冲刺，便于持续推进。</li>
-            <li>可以把生成出的每日任务直接转成你自己的开发清单。</li>
-          </ul>
-        </section>
+        <aside className="plan-sidepanel">
+          <section className="surface surface--padded">
+            <h3>使用建议</h3>
+            <ul className="feature-list">
+              <li>目标越具体，生成结果越容易落地。</li>
+              <li>建议用 5 到 7 天的小冲刺，便于持续推进。</li>
+              <li>可以把生成出的每日任务直接转成你自己的开发清单。</li>
+            </ul>
+          </section>
+
+          <section className="surface surface--padded">
+            <h3>适用场景</h3>
+            <div className="list-stack">
+              <article className="list-card">
+                <strong>项目冲刺</strong>
+                <p>适合围绕一个明确的交付目标做短周期推进。</p>
+              </article>
+              <article className="list-card">
+                <strong>学习复习</strong>
+                <p>适合把薄弱知识点拆成阶段复习任务。</p>
+              </article>
+            </div>
+          </section>
+        </aside>
       </div>
     </section>
   );

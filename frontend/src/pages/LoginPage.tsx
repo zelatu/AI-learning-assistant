@@ -15,7 +15,7 @@ export function LoginPage() {
   usePageTitle("登录");
 
   if (isAuthenticated) {
-    return <Navigate to="/chat" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -26,7 +26,7 @@ export function LoginPage() {
     try {
       const response = await apiClient.login({ username, password });
       setSession(response.token, response.user);
-      navigate("/chat", { replace: true });
+      navigate("/dashboard", { replace: true });
     } catch (submitError) {
       setError(
         submitError instanceof Error ? submitError.message : "当前无法完成登录，请稍后再试。"
